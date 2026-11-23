@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Đăng nhập - Quản lý học sinh</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+
+<body>
+
+    <div class="login-page">
+
+        <!-- Tiêu đề đăng nhập -->
+        <div class="login-header">
+            <h1>ĐĂNG NHẬP TÀI KHOẢN NGƯỜI DÙNG</h1>
+            <p>HỆ THỐNG QUẢN LÝ HỌC SINH</p>
+        </div>
+
+        <!-- Form đăng nhập -->
+        <form class="login-form"
+              method="POST"
+              action="{{ url_for('main.login') }}">
+
+            <!-- Tên đăng nhập -->
+            <div class="input-box">
+
+                <input type="text"
+                       name="username"
+                       placeholder="Tên đăng nhập"
+                       autocomplete="username"
+                       required>
+
+                <span class="input-icon" aria-hidden="true">
+                    👤
+                </span>
+
+            </div>
+
+            <!-- Mật khẩu -->
+            <div class="input-box">
+
+                <input type="password"
+                       name="password"
+                       placeholder="Mật khẩu"
+                       autocomplete="current-password"
+                       required>
+
+                <span class="input-icon" aria-hidden="true">
+                    🔒
+                </span>
+
+            </div>
+
+            <!-- Nút đăng nhập -->
+            <button type="submit" class="login-button">
+                ĐĂNG NHẬP
+            </button>
+
+        </form>
+
+        <!-- Đường kẻ phía dưới -->
+        <div class="bottom-line"></div>
+
+    </div>
+
+</body>
+</html>

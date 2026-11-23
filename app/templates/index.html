@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quản lý học sinh</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            QUẢN LÝ HỌC SINH
+        </div>
+
+        <nav>
+            <a href="/">Trang chủ</a>
+            <a href="#about">Giới thiệu</a>
+            <a href="#contact">Liên hệ</a>
+        </nav>
+
+        <a href="{{ url_for('main.login') }}" class="login-button">
+            Đăng nhập tài khoản
+        </a>
+    </header>
+
+    <main class="hero">
+        <div class="hero-content">
+
+            <h1>HỆ THỐNG QUẢN LÝ HỌC SINH</h1>
+
+            <p>
+                Hệ thống hỗ trợ quản lý thông tin học sinh,
+                lớp học, giáo viên và kết quả học tập.
+            </p>
+
+            <a href="{{ url_for('main.login') }}" class="start-button">
+                Bắt đầu sử dụng
+            </a>
+
+        </div>
+    </main>
+
+
+
+</body>
+</html>

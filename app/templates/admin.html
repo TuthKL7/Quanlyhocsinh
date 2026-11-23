@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản trị viên - Quản lý học sinh</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<div class="admin-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-logo">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <div>
+                <h2>QL HỌC SINH</h2>
+                <span>ADMINISTRATION</span>
+            </div>
+        </div>
+
+        <div class="sidebar-menu">
+
+            <p class="menu-heading">MENU CHÍNH</p>
+
+            <a href="#" class="menu-item active" data-page="dashboard">
+                <i class="fa-solid fa-house"></i>
+                <span>Tổng quan</span>
+            </a>
+
+            <!-- QUẢN LÝ MÔN HỌC -->
+            <div class="menu-group">
+                <button class="menu-item menu-toggle">
+                    <i class="fa-solid fa-book"></i>
+                    <span>Quản lý môn học</span>
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+
+                <div class="submenu">
+                    <a href="#" data-page="subject-list">Danh sách môn học</a>
+                    <a href="#" data-page="subject-add">Thêm môn học</a>
+                    <a href="#" data-page="subject-update">Cập nhật môn học</a>
+                    <a href="#" data-page="subject-delete">Xóa môn học</a>
+                    <a href="#" data-page="subject-search">Tìm kiếm môn học</a>
+                </div>
+            </div>
+
+            <!-- QUẢN LÝ NĂM HỌC -->
+            <div class="menu-group">
+                <button class="menu-item menu-toggle">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span>Quản lý năm học</span>
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+
+                <div class="submenu">
+                    <a href="#" data-page="year-list">Danh sách năm học</a>
+                    <a href="#" data-page="year-add">Thêm năm học</a>
+                    <a href="#" data-page="year-update">Cập nhật năm học</a>
+                    <a href="#" data-page="year-delete">Xóa năm học</a>
+                    <a href="#" data-page="year-search">Tìm kiếm năm học</a>
+                    <a href="#" data-page="year-current">Thiết lập năm học hiện tại</a>
+                </div>
+            </div>
+
+            <!-- QUẢN LÝ TÀI KHOẢN -->
+            <div class="menu-group">
+                <button class="menu-item menu-toggle">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Quản lý tài khoản</span>
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+
+                <div class="submenu">
+                    <a href="#" data-page="account-list">Danh sách tài khoản</a>
+                    <a href="#" data-page="account-teacher">Tạo tài khoản giáo viên</a>
+                    <a href="#" data-page="account-staff">Tạo tài khoản giáo vụ</a>
+                    <a href="#" data-page="account-update">Cập nhật tài khoản</a>
+                    <a href="#" data-page="account-delete">Xóa tài khoản</a>
+                    <a href="#" data-page="account-search">Tìm kiếm tài khoản</a>
+                    <a href="#" data-page="account-lock">Khóa / mở khóa tài khoản</a>
+                </div>
+            </div>
+
+            <!-- CÀI ĐẶT QUY ĐỊNH -->
+            <div class="menu-group">
+                <button class="menu-item menu-toggle">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Cài đặt quy định</span>
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+
+                <div class="submenu">
+                    <a href="#" data-page="rule-min">Tuổi tối thiểu</a>
+                    <a href="#" data-page="rule-max">Tuổi tối đa</a>
+                    <a href="#" data-page="rule-size">Sĩ số tối đa của lớp</a>
+                </div>
+            </div>
+
+            <!-- BÁO CÁO -->
+            <div class="menu-group">
+                <button class="menu-item menu-toggle">
+                    <i class="fa-solid fa-chart-column"></i>
+                    <span>Báo cáo tổng kết môn học</span>
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+
+                <div class="submenu">
+                    <a href="#" data-page="report-create">Lập báo cáo</a>
+                    <a href="#" data-page="report-list">Danh sách báo cáo</a>
+                    <a href="#" data-page="report-export">Xuất báo cáo</a>
+                </div>
+            </div>
+
+            <!-- THÔNG TIN TÀI KHOẢN (CHUYỂN TỪ ADMIN XUỐNG) -->
+            <a href="#" class="menu-item" data-page="account-info">
+                <i class="fa-solid fa-circle-user"></i>
+                <span>Thông tin tài khoản</span>
+            </a>
+
+        </div>
+
+        <div class="sidebar-bottom">
+            <a href="#" class="menu-item logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Đăng xuất</span>
+            </a>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div class="topbar-left">
+                <h3>Hệ thống quản lý học sinh</h3>
+                <p>Xin chào, Quản trị viên!</p>
+            </div>
+        </header>
+
+        <section class="content-area">
+
+            <!-- TRANG TỔNG QUAN -->
+            <div class="page-section active" id="dashboard">
+
+                <div class="page-title">
+                    <h1>Tổng quan hệ thống</h1>
+                    <p>Chào mừng bạn đến với hệ thống quản lý học sinh.</p>
+                </div>
+
+                <div class="stat-grid">
+
+                    <div class="stat-card blue">
+                        <div>
+                            <p>Tổng số học sinh</p>
+                            <h2>0</h2>
+                        </div>
+                        <i class="fa-solid fa-user-graduate"></i>
+                    </div>
+
+                    <div class="stat-card green">
+                        <div>
+                            <p>Tổng số giáo viên</p>
+                            <h2>0</h2>
+                        </div>
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+
+                    <div class="stat-card red">
+                        <div>
+                            <p>Tổng số giáo vụ</p>
+                            <h2>0</h2>
+                        </div>
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+
+                    <div class="stat-card orange">
+                        <div>
+                            <p>Tổng số môn học</p>
+                            <h2>0</h2>
+                        </div>
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+
+                    <div class="stat-card purple">
+                        <div>
+                            <p>Tổng số tài khoản</p>
+                            <h2>0</h2>
+                        </div>
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+
+                
+
+                </div>
+
+                <div class="welcome-card">
+                    <h2>Chào mừng đến với trang quản trị!</h2>
+                    <p>
+                        Sử dụng thanh menu bên trái để truy cập
+                        và quản lý các chức năng của hệ thống.
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- CÁC TRANG KHÁC -->
+            <div class="page-section" id="other-page">
+                <div class="page-title">
+                    <h1 id="section-title">Nội dung</h1>
+                    <p id="section-description">
+                        Khu vực hiển thị nội dung chức năng.
+                    </p>
+                </div>
+
+                <div class="content-card">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <h2 id="section-name">Chức năng đang được chọn</h2>
+                    <p>Đây là khu vực giao diện dành cho chức năng này.</p>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+
+</body>
+</html>
