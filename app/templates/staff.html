@@ -1,472 +1,474 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Giáo vụ - Quản lý học sinh</title>
+    <title>Giáo vụ</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/staff.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/staff.css') }}">
 
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
+
 <body>
 
-<div class="admin-container">
+    <div class="admin-container">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
 
-        <div class="sidebar-logo">
-            <i class="fa-solid fa-user-tie"></i>
-            <div>
-                <h2>QL HỌC SINH</h2>
-                <span>STAFF PORTAL</span>
+            <div class="sidebar-logo">
+                <i class="fa-solid fa-user-tie"></i>
+                <div>
+                    <h2>QUẢN LÝ HỌC SINH</h2>
+                    <span>STAFF PORTAL</span>
+                </div>
             </div>
-        </div>
 
-        <div class="sidebar-menu">
+            <div class="sidebar-menu">
 
-            <p class="menu-heading">MENU CHÍNH</p>
+                <p class="menu-heading">MENU CHÍNH</p>
 
-            <a href="#" class="menu-item active" data-page="dashboard">
-                <i class="fa-solid fa-house"></i>
-                <span>Tổng quan</span>
-            </a>
+                <a href="#" class="menu-item active" data-page="dashboard">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Tổng quan</span>
+                </a>
 
-            <a href="#" class="menu-item" data-page="student-intake">
-                <i class="fa-solid fa-user-plus"></i>
-                <span>Tiếp nhận học sinh</span>
-            </a>
+                <a href="#" class="menu-item" data-page="student-intake">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>Tiếp nhận học sinh</span>
+                </a>
 
-            <a href="#" class="menu-item" data-page="class-list">
-                <i class="fa-solid fa-list-check"></i>
-                <span>Lập danh sách lớp</span>
-            </a>
+                <a href="#" class="menu-item" data-page="class-list">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Lập danh sách lớp</span>
+                </a>
 
-            <a href="#" class="menu-item" data-page="student-lookup">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <span>Tra cứu học sinh</span>
-            </a>
+                <a href="#" class="menu-item" data-page="student-lookup">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>Tra cứu học sinh</span>
+                </a>
 
-            <a href="#" class="menu-item" data-page="teaching-assignment">
-                <i class="fa-solid fa-chalkboard-user"></i>
-                <span>Phân công giảng dạy</span>
-            </a>
+                <a href="#" class="menu-item" data-page="teaching-assignment">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <span>Phân công giảng dạy</span>
+                </a>
 
-            <a href="#" class="menu-item" data-page="create-class">
-                <i class="fa-solid fa-school"></i>
-                <span>Tạo lớp học</span>
-            </a>
+                <a href="#" class="menu-item" data-page="create-class">
+                    <i class="fa-solid fa-school"></i>
+                    <span>Tạo lớp học</span>
+                </a>
 
-            <a href="#" class="menu-item" data-page="account-info">
-                <i class="fa-solid fa-circle-user"></i>
-                <span>Thông tin tài khoản</span>
-            </a>
-
-        </div>
-
-        <div class="sidebar-bottom">
-            <a href="#" class="menu-item logout">
-                <i class="fa-solid fa-right-from-bracket"></i>
-                <span>Đăng xuất</span>
-            </a>
-        </div>
-
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <main class="main-content">
-
-        <header class="topbar">
-            <div class="topbar-left">
-                <h3>Hệ thống quản lý học sinh</h3>
-                <p>Xin chào, Giáo vụ!</p>
-            </div>
-        </header>
-
-        <section class="content-area">
-
-            <!-- 1. TỔNG QUAN -->
-            <div class="page-section active" id="dashboard">
-
-                <div class="page-title">
-                    <h1>Tổng quan giáo vụ</h1>
-                    <p>Tiếp nhận học sinh, lập danh sách lớp, tra cứu, tạo lớp và phân công giảng dạy.</p>
-                </div>
-
-                <div class="stat-grid">
-
-                    <div class="stat-card blue">
-                        <div>
-                            <p>Tổng số học sinh</p>
-                            <h2 id="stat-students">0</h2>
-                        </div>
-                        <i class="fa-solid fa-user-graduate"></i>
-                    </div>
-
-                    <div class="stat-card green">
-                        <div>
-                            <p>Tổng số lớp học</p>
-                            <h2 id="stat-classes">0</h2>
-                        </div>
-                        <i class="fa-solid fa-school"></i>
-                    </div>
-
-                    <div class="stat-card orange">
-                        <div>
-                            <p>Phân công giảng dạy</p>
-                            <h2 id="stat-assignments">0</h2>
-                        </div>
-                        <i class="fa-solid fa-chalkboard-user"></i>
-                    </div>
-
-                </div>
-
-                <div class="welcome-card">
-                    <h2>Chào mừng đến với cổng thông tin Giáo vụ!</h2>
-                    <p>
-                        Quy định tiếp nhận: học sinh có độ tuổi từ 15 đến 20 tuổi[cite: 5].
-                        Quy định lớp học: 3 khối lớp (10, 11, 12), mỗi khối tối thiểu 1 lớp, sĩ số tối đa 40 học sinh[cite: 5].
-                    </p>
-                </div>
+                <a href="#" class="menu-item" data-page="account-info">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <span>Thông tin tài khoản</span>
+                </a>
 
             </div>
 
-            <!-- 2. TIẾP NHẬN HỌC SINH (HỒ SƠ HỌC SINH) -->
-            <div class="page-section" id="student-intake">
-
-                <div class="page-title">
-                    <h1>Tiếp nhận học sinh</h1>
-                    <p>Quy định: học sinh tiếp nhận có độ tuổi từ 15 đến 20 tuổi.</p>
-                </div>
-
-                <form class="form-card" id="form-student-intake">
-                    <div class="form-header-banner">
-                        <h2>HỒ SƠ HỌC SINH</h2>
-                    </div>
-
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="intake-fullname">Họ tên</label>
-                            <input type="text" id="intake-fullname" placeholder="Nhập họ tên học sinh...">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="intake-gender">Giới tính</label>
-                            <select id="intake-gender">
-                                <option value="">-- Chọn giới tính --</option>
-                                <option value="Nam">Nam</option>
-                                <option value="Nữ">Nữ</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="intake-dob">Ngày sinh</label>
-                            <input type="date" id="intake-dob">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="intake-address">Địa chỉ</label>
-                            <input type="text" id="intake-address" placeholder="Nhập địa chỉ...">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="intake-phone">Số điện thoại</label>
-                            <input type="tel" id="intake-phone" placeholder="Nhập số điện thoại...">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="intake-email">Email</label>
-                            <input type="email" id="intake-email" placeholder="Nhập email...">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="intake-class">Lớp xếp vào (tùy chọn)</label>
-                            <select id="intake-class">
-                                <option value="">-- Chọn lớp --</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-primary" id="btn-save-student">
-                            <i class="fa-solid fa-user-plus"></i> Lưu hồ sơ tiếp nhận
-                        </button>
-                        <button type="reset" class="btn btn-secondary" id="btn-reset-student">
-                            <i class="fa-solid fa-rotate-left"></i> Nhập lại
-                        </button>
-                    </div>
-                </form>
-
-                <div id="intake-feedback" class="feedback-msg" style="display: none;"></div>
-
+            <div class="sidebar-bottom">
+                <a href="#" class="menu-item logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Đăng xuất</span>
+                </a>
             </div>
 
-            <!-- 3. LẬP DANH SÁCH LỚP & ĐIỀU CHỈNH LỚP -->
-            <div class="page-section" id="class-list">
+        </aside>
 
-                <div class="page-title">
-                    <h1>Lập danh sách lớp</h1>
-                    <p>Lập danh sách lớp (tối đa 40 học sinh/lớp) và điều chỉnh lớp cho học sinh khi cần thiết.</p>
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h3>Hệ thống quản lý học sinh</h3>
+                    <p>Xin chào, Giáo vụ!</p>
                 </div>
+            </header>
 
-                <div class="filter-bar">
-                    <div class="filter-group">
-                        <label for="class-list-select">Chọn lớp</label>
-                        <select id="class-list-select">
-                            <option value="">-- Chọn lớp học --</option>
-                        </select>
+            <section class="content-area">
+
+                <!-- 1. TỔNG QUAN -->
+                <div class="page-section active" id="dashboard">
+
+                    <div class="page-title">
+                        <h1>Tổng quan giáo vụ</h1>
+                        <p>Tiếp nhận học sinh, lập danh sách lớp, tra cứu, tạo lớp và phân công giảng dạy.</p>
                     </div>
 
-                    <div class="filter-actions">
-                        <button type="button" class="btn btn-primary" id="btn-build-class-list">
-                            <i class="fa-solid fa-list"></i> Lập danh sách lớp
-                        </button>
-                    </div>
-                </div>
+                    <div class="stat-grid">
 
-                <div id="class-list-feedback" class="feedback-msg" style="display: none;"></div>
-
-                <div class="table-card report-form-card">
-                    <div class="report-form-header">
-                        <h2>DANH SÁCH LỚP</h2>
-                        <div class="report-meta-row">
-                            <span id="report-class-name">Lớp: </span>
-                            <span id="report-class-size">Sĩ số: 0 / 40</span>
+                        <div class="stat-card blue">
+                            <div>
+                                <p>Tổng số học sinh</p>
+                                <h2 id="stat-students">0</h2>
+                            </div>
+                            <i class="fa-solid fa-user-graduate"></i>
                         </div>
+
+                        <div class="stat-card green">
+                            <div>
+                                <p>Tổng số lớp học</p>
+                                <h2 id="stat-classes">0</h2>
+                            </div>
+                            <i class="fa-solid fa-school"></i>
+                        </div>
+
+                        <div class="stat-card orange">
+                            <div>
+                                <p>Phân công giảng dạy</p>
+                                <h2 id="stat-assignments">0</h2>
+                            </div>
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                        </div>
+
                     </div>
 
-                    <div class="table-responsive">
-                        <table class="data-table report-table" id="class-list-table">
-                            <thead>
-                                <tr>
-                                    <th>STT</th>
-                                    <th>Họ tên</th>
-                                    <th>Giới tính</th>
-                                    <th>Năm sinh</th>
-                                    <th>Địa chỉ</th>
-                                    <th>Điều chỉnh lớp</th>
-                                </tr>
-                            </thead>
-                            <tbody id="class-list-tbody">
-                                <tr>
-                                    <td colspan="6" class="empty-cell">Chưa có dữ liệu.</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="welcome-card">
+                        <h2>Chào mừng đến với cổng thông tin Giáo vụ!</h2>
+                        <p>
+                            Quy định tiếp nhận: học sinh có độ tuổi từ 15 đến 20 tuổi[cite: 5].
+                            Quy định lớp học: 3 khối lớp (10, 11, 12), mỗi khối tối thiểu 1 lớp, sĩ số tối đa 40 học
+                            sinh[cite: 5].
+                        </p>
                     </div>
+
                 </div>
 
-            </div>
+                <!-- 2. TIẾP NHẬN HỌC SINH (HỒ SƠ HỌC SINH) -->
+                <div class="page-section" id="student-intake">
 
-            <!-- 4. TRA CỨU HỌC SINH -->
-            <div class="page-section" id="student-lookup">
+                    <div class="page-title">
+                        <h1>Tiếp nhận học sinh</h1>
+                        <p>Quy định: học sinh tiếp nhận có độ tuổi từ 15 đến 20 tuổi.</p>
+                    </div>
 
-                <div class="page-title">
-                    <h1>Tra cứu học sinh</h1>
-                    <p>Tìm kiếm học sinh theo họ tên, lớp học hoặc năm sinh.</p>
+                    <form class="form-card" id="form-student-intake">
+                        <div class="form-header-banner">
+                            <h2>HỒ SƠ HỌC SINH</h2>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="intake-fullname">Họ tên</label>
+                                <input type="text" id="intake-fullname" placeholder="Nhập họ tên học sinh...">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="intake-gender">Giới tính</label>
+                                <select id="intake-gender">
+                                    <option value="">-- Chọn giới tính --</option>
+                                    <option value="Nam">Nam</option>
+                                    <option value="Nữ">Nữ</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="intake-dob">Ngày sinh</label>
+                                <input type="date" id="intake-dob">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="intake-address">Địa chỉ</label>
+                                <input type="text" id="intake-address" placeholder="Nhập địa chỉ...">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="intake-phone">Số điện thoại</label>
+                                <input type="tel" id="intake-phone" placeholder="Nhập số điện thoại...">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="intake-email">Email</label>
+                                <input type="email" id="intake-email" placeholder="Nhập email...">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="intake-class">Lớp xếp vào (tùy chọn)</label>
+                                <select id="intake-class">
+                                    <option value="">-- Chọn lớp --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="btn-save-student">
+                                <i class="fa-solid fa-user-plus"></i> Lưu hồ sơ tiếp nhận
+                            </button>
+                            <button type="reset" class="btn btn-secondary" id="btn-reset-student">
+                                <i class="fa-solid fa-rotate-left"></i> Nhập lại
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="intake-feedback" class="feedback-msg" style="display: none;"></div>
+
                 </div>
 
-                <div class="filter-bar">
-                    <div class="filter-group">
-                        <label for="lookup-student-class">Lớp học</label>
-                        <select id="lookup-student-class">
-                            <option value="">-- Tất cả lớp học --</option>
-                        </select>
+                <!-- 3. LẬP DANH SÁCH LỚP & ĐIỀU CHỈNH LỚP -->
+                <div class="page-section" id="class-list">
+
+                    <div class="page-title">
+                        <h1>Lập danh sách lớp</h1>
+                        <p>Lập danh sách lớp (tối đa 40 học sinh/lớp) và điều chỉnh lớp cho học sinh khi cần thiết.</p>
                     </div>
 
-                    <div class="filter-group">
-                        <label for="lookup-student-keyword">Họ tên / Địa chỉ</label>
-                        <input type="text" id="lookup-student-keyword" placeholder="Nhập từ khóa tìm kiếm...">
-                    </div>
-
-                    <div class="filter-actions">
-                        <button type="button" class="btn btn-primary" id="btn-search-student">
-                            <i class="fa-solid fa-magnifying-glass"></i> Tra cứu
-                        </button>
-                        <button type="button" class="btn btn-secondary" id="btn-clear-search-student">
-                            <i class="fa-solid fa-xmark"></i> Xóa lọc
-                        </button>
-                    </div>
-                </div>
-
-                <div id="lookup-student-feedback" class="feedback-msg" style="display: none;"></div>
-
-                <div class="table-card">
-                    <div class="table-header">
-                        <h3>Danh sách học sinh</h3>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>STT</th>
-                                    <th>Họ tên</th>
-                                    <th>Giới tính</th>
-                                    <th>Ngày sinh</th>
-                                    <th>Số điện thoại</th>
-                                    <th>Email</th>
-                                    <th>Địa chỉ</th>
-                                    <th>Lớp</th>
-                                </tr>
-                            </thead>
-                            <tbody id="student-lookup-tbody">
-                                <tr>
-                                    <td colspan="8" class="empty-cell">Chưa có dữ liệu.</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- 5. PHÂN CÔNG GIẢNG DẠY -->
-            <div class="page-section" id="teaching-assignment">
-
-                <div class="page-title">
-                    <h1>Phân công giảng dạy</h1>
-                    <p>Phân công giáo viên giảng dạy môn học cho từng lớp.</p>
-                </div>
-
-                <form class="form-card" id="form-teaching-assignment">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="assign-class">Lớp học</label>
-                            <select id="assign-class">
+                    <div class="filter-bar">
+                        <div class="filter-group">
+                            <label for="class-list-select">Chọn lớp</label>
+                            <select id="class-list-select">
                                 <option value="">-- Chọn lớp học --</option>
                             </select>
                         </div>
 
-                        <div class="form-group">
-                            <label for="assign-subject">Môn học</label>
-                            <select id="assign-subject">
-                                <option value="">-- Chọn môn học --</option>
+                        <div class="filter-actions">
+                            <button type="button" class="btn btn-primary" id="btn-build-class-list">
+                                <i class="fa-solid fa-list"></i> Lập danh sách lớp
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="class-list-feedback" class="feedback-msg" style="display: none;"></div>
+
+                    <div class="table-card report-form-card">
+                        <div class="report-form-header">
+                            <h2>DANH SÁCH LỚP</h2>
+                            <div class="report-meta-row">
+                                <span id="report-class-name">Lớp: </span>
+                                <span id="report-class-size">Sĩ số: 0 / 40</span>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table report-table" id="class-list-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Họ tên</th>
+                                        <th>Giới tính</th>
+                                        <th>Năm sinh</th>
+                                        <th>Địa chỉ</th>
+                                        <th>Điều chỉnh lớp</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="class-list-tbody">
+                                    <tr>
+                                        <td colspan="6" class="empty-cell">Chưa có dữ liệu.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 4. TRA CỨU HỌC SINH -->
+                <div class="page-section" id="student-lookup">
+
+                    <div class="page-title">
+                        <h1>Tra cứu học sinh</h1>
+                        <p>Tìm kiếm học sinh theo họ tên, lớp học hoặc năm sinh.</p>
+                    </div>
+
+                    <div class="filter-bar">
+                        <div class="filter-group">
+                            <label for="lookup-student-class">Lớp học</label>
+                            <select id="lookup-student-class">
+                                <option value="">-- Tất cả lớp học --</option>
                             </select>
                         </div>
 
-                        <div class="form-group">
-                            <label for="assign-teacher">Giáo viên</label>
-                            <select id="assign-teacher">
-                                <option value="">-- Chọn giáo viên --</option>
-                            </select>
+                        <div class="filter-group">
+                            <label for="lookup-student-keyword">Họ tên / Địa chỉ</label>
+                            <input type="text" id="lookup-student-keyword" placeholder="Nhập từ khóa tìm kiếm...">
+                        </div>
+
+                        <div class="filter-actions">
+                            <button type="button" class="btn btn-primary" id="btn-search-student">
+                                <i class="fa-solid fa-magnifying-glass"></i> Tra cứu
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="btn-clear-search-student">
+                                <i class="fa-solid fa-xmark"></i> Xóa lọc
+                            </button>
                         </div>
                     </div>
 
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-primary" id="btn-save-assignment">
-                            <i class="fa-solid fa-check"></i> Lưu phân công
-                        </button>
-                    </div>
-                </form>
+                    <div id="lookup-student-feedback" class="feedback-msg" style="display: none;"></div>
 
-                <div id="assignment-feedback" class="feedback-msg" style="display: none;"></div>
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3>Danh sách học sinh</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Họ tên</th>
+                                        <th>Giới tính</th>
+                                        <th>Ngày sinh</th>
+                                        <th>Số điện thoại</th>
+                                        <th>Email</th>
+                                        <th>Địa chỉ</th>
+                                        <th>Lớp</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="student-lookup-tbody">
+                                    <tr>
+                                        <td colspan="8" class="empty-cell">Chưa có dữ liệu.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
 
-                <div class="table-card">
-                    <div class="table-header">
-                        <h3>Danh sách phân công giảng dạy</h3>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>STT</th>
-                                    <th>Lớp học</th>
-                                    <th>Môn học</th>
-                                    <th>Giáo viên</th>
-                                </tr>
-                            </thead>
-                            <tbody id="assignment-tbody">
-                                <tr>
-                                    <td colspan="4" class="empty-cell">Chưa có dữ liệu.</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
                 </div>
 
-            </div>
+                <!-- 5. PHÂN CÔNG GIẢNG DẠY -->
+                <div class="page-section" id="teaching-assignment">
 
-            <!-- 6. TẠO LỚP HỌC -->
-            <div class="page-section" id="create-class">
+                    <div class="page-title">
+                        <h1>Phân công giảng dạy</h1>
+                        <p>Phân công giáo viên giảng dạy môn học cho từng lớp.</p>
+                    </div>
 
-                <div class="page-title">
-                    <h1>Tạo lớp học</h1>
-                    <p>Quy định: 3 khối lớp (10, 11, 12), mỗi khối tối thiểu 1 lớp, tối đa 40 học sinh/lớp.</p>
+                    <form class="form-card" id="form-teaching-assignment">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="assign-class">Lớp học</label>
+                                <select id="assign-class">
+                                    <option value="">-- Chọn lớp học --</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="assign-subject">Môn học</label>
+                                <select id="assign-subject">
+                                    <option value="">-- Chọn môn học --</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="assign-teacher">Giáo viên</label>
+                                <select id="assign-teacher">
+                                    <option value="">-- Chọn giáo viên --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="btn-save-assignment">
+                                <i class="fa-solid fa-check"></i> Lưu phân công
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="assignment-feedback" class="feedback-msg" style="display: none;"></div>
+
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3>Danh sách phân công giảng dạy</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Lớp học</th>
+                                        <th>Môn học</th>
+                                        <th>Giáo viên</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="assignment-tbody">
+                                    <tr>
+                                        <td colspan="4" class="empty-cell">Chưa có dữ liệu.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
                 </div>
 
-                <form class="form-card" id="form-create-class">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="class-grade">Khối lớp</label>
-                            <select id="class-grade">
-                                <option value="">-- Chọn khối --</option>
-                                <option value="10">Khối 10</option>
-                                <option value="11">Khối 11</option>
-                                <option value="12">Khối 12</option>
-                            </select>
+                <!-- 6. TẠO LỚP HỌC -->
+                <div class="page-section" id="create-class">
+
+                    <div class="page-title">
+                        <h1>Tạo lớp học</h1>
+                        <p>Quy định: 3 khối lớp (10, 11, 12), mỗi khối tối thiểu 1 lớp, tối đa 40 học sinh/lớp.</p>
+                    </div>
+
+                    <form class="form-card" id="form-create-class">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="class-grade">Khối lớp</label>
+                                <select id="class-grade">
+                                    <option value="">-- Chọn khối --</option>
+                                    <option value="10">Khối 10</option>
+                                    <option value="11">Khối 11</option>
+                                    <option value="12">Khối 12</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="class-name">Tên lớp</label>
+                                <input type="text" id="class-name" placeholder="Ví dụ: 10A1...">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="class-max-size">Sĩ số tối đa</label>
+                                <input type="number" id="class-max-size" min="1" max="40" value="40">
+                            </div>
                         </div>
 
-                        <div class="form-group">
-                            <label for="class-name">Tên lớp</label>
-                            <input type="text" id="class-name" placeholder="Ví dụ: 10A1...">
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-success" id="btn-create-class">
+                                <i class="fa-solid fa-plus"></i> Tạo lớp học
+                            </button>
+                            <button type="reset" class="btn btn-secondary">
+                                <i class="fa-solid fa-rotate-left"></i> Nhập lại
+                            </button>
                         </div>
+                    </form>
 
-                        <div class="form-group">
-                            <label for="class-max-size">Sĩ số tối đa</label>
-                            <input type="number" id="class-max-size" min="1" max="40" value="40">
+                    <div id="create-class-feedback" class="feedback-msg" style="display: none;"></div>
+
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3>Danh sách lớp học</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Khối</th>
+                                        <th>Tên lớp</th>
+                                        <th>Sĩ số tối đa</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="class-list-overview-tbody">
+                                    <tr>
+                                        <td colspan="4" class="empty-cell">Chưa có dữ liệu.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
 
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-success" id="btn-create-class">
-                            <i class="fa-solid fa-plus"></i> Tạo lớp học
-                        </button>
-                        <button type="reset" class="btn btn-secondary">
-                            <i class="fa-solid fa-rotate-left"></i> Nhập lại
-                        </button>
-                    </div>
-                </form>
-
-                <div id="create-class-feedback" class="feedback-msg" style="display: none;"></div>
-
-                <div class="table-card">
-                    <div class="table-header">
-                        <h3>Danh sách lớp học</h3>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>STT</th>
-                                    <th>Khối</th>
-                                    <th>Tên lớp</th>
-                                    <th>Sĩ số tối đa</th>
-                                </tr>
-                            </thead>
-                            <tbody id="class-list-overview-tbody">
-                                <tr>
-                                    <td colspan="4" class="empty-cell">Chưa có dữ liệu.</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
                 </div>
 
-            </div>
+                <!-- 7. THÔNG TIN TÀI KHOẢN (TRỐNG) -->
+                <div class="page-section" id="account-info"></div>
 
-            <!-- 7. THÔNG TIN TÀI KHOẢN (TRỐNG) -->
-            <div class="page-section" id="account-info"></div>
+            </section>
 
-        </section>
+        </main>
 
-    </main>
+    </div>
 
-</div>
-
-<script src="{{ url_for('static', filename='js/staff.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/staff.js') }}"></script>
 
 </body>
+
 </html>

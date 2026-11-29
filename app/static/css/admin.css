@@ -35,7 +35,7 @@ body {
     border-bottom: 1px solid rgba(255, 255, 255, 0.15);
 }
 
-.sidebar-logo > i {
+.sidebar-logo>i {
     font-size: 30px;
     color: #ffffff;
 }
@@ -83,7 +83,7 @@ body {
     transition: background 0.2s, color 0.2s;
 }
 
-.menu-item > i:first-child {
+.menu-item>i:first-child {
     width: 20px;
     font-size: 16px;
 }
@@ -101,6 +101,7 @@ body {
 .menu-item span {
     flex: 1;
 }
+
 .arrow {
     font-size: 11px;
     transition: transform 0.3s;
@@ -136,6 +137,7 @@ body {
     background: rgba(255, 255, 255, 0.2);
     color: #ffffff;
 }
+
 .sidebar-bottom {
     padding: 12px;
     border-top: 1px solid rgba(255, 255, 255, 0.15);
@@ -231,13 +233,21 @@ body {
     font-size: 24px;
 }
 
-.stat-card > i {
+.stat-card>i {
     font-size: 28px;
 }
 
-.blue > i { color: #3986e8; }
-.green > i { color: #24b47e; }
-.orange > i { color: #f2a541; }
+.blue>i {
+    color: #3986e8;
+}
+
+.green>i {
+    color: #24b47e;
+}
+
+.orange>i {
+    color: #f2a541;
+}
 
 .welcome-card {
     background: #ffffff;

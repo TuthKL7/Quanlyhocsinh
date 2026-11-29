@@ -1,4 +1,3 @@
-
 /* ==============================
    CÀI ĐẶT CHUNG
 ============================== */
@@ -26,22 +25,16 @@ body {
     padding: 30px 5%;
 
     background:
-        radial-gradient(
-            ellipse at 85% 100%,
+        radial-gradient(ellipse at 85% 100%,
             #0876c9 0%,
-            transparent 40%
-        ),
-        radial-gradient(
-            ellipse at 45% 30%,
+            transparent 40%),
+        radial-gradient(ellipse at 45% 30%,
             #06145f 0%,
-            transparent 60%
-        ),
-        linear-gradient(
-            120deg,
+            transparent 60%),
+        linear-gradient(120deg,
             #00072f,
             #00165a,
-            #00103f
-        );
+            #00103f);
 }
 
 /* Hiệu ứng ánh sáng xanh */
@@ -200,11 +193,11 @@ body {
     font-weight: bold;
 
     cursor: pointer;
-    transition: 0.3s;
+    transition: 0.2s;
 }
 
 .login-button:hover {
-    background: #ffca00;
+    background: #e1ce80;
     color: #111;
 
     transform: translateY(-2px);

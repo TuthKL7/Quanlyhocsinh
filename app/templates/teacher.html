@@ -1,329 +1,331 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Giáo viên - Quản lý học sinh</title>
+    <title>Giáo viên</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/teacher.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/teacher.css') }}">
 
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
+
 <body>
 
-<div class="admin-container">
+    <div class="admin-container">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
 
-        <div class="sidebar-logo">
-            <i class="fa-solid fa-chalkboard-user"></i>
-            <div>
-                <h2>QL HỌC SINH</h2>
-                <span>TEACHER PORTAL</span>
-            </div>
-        </div>
-
-        <div class="sidebar-menu">
-
-            <p class="menu-heading">MENU CHÍNH</p>
-
-            <a href="#" class="menu-item active" data-page="dashboard">
-                <i class="fa-solid fa-house"></i>
-                <span>Tổng quan</span>
-            </a>
-
-            <a href="#" class="menu-item" data-page="grade-entry">
-                <i class="fa-solid fa-pen-to-square"></i>
-                <span>Tra cứu lớp &amp; nhập điểm</span>
-            </a>
-
-            <a href="#" class="menu-item" data-page="export-subject">
-                <i class="fa-solid fa-file-export"></i>
-                <span>Xuất điểm môn học</span>
-            </a>
-
-            <a href="#" class="menu-item" data-page="export-class-avg">
-                <i class="fa-solid fa-chart-line"></i>
-                <span>Xuất điểm trung bình lớp</span>
-            </a>
-
-            <a href="#" class="menu-item" data-page="account-info">
-                <i class="fa-solid fa-circle-user"></i>
-                <span>Thông tin tài khoản</span>
-            </a>
-
-        </div>
-
-        <div class="sidebar-bottom">
-            <a href="#" class="menu-item logout">
-                <i class="fa-solid fa-right-from-bracket"></i>
-                <span>Đăng xuất</span>
-            </a>
-        </div>
-
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <main class="main-content">
-
-        <header class="topbar">
-            <div class="topbar-left">
-                <h3>Hệ thống quản lý học sinh</h3>
-                <p>Xin chào, Giáo viên!</p>
-            </div>
-        </header>
-
-        <section class="content-area">
-
-            <!-- 1. TỔNG QUAN -->
-            <div class="page-section active" id="dashboard">
-
-                <div class="page-title">
-                    <h1>Tổng quan giảng dạy</h1>
-                    <p>Tra cứu lớp học, nhập điểm từng môn và xuất bảng điểm.</p>
+            <div class="sidebar-logo">
+                <i class="fa-solid fa-chalkboard-user"></i>
+                <div>
+                    <h2>QUẢN LÝ HỌC SINH</h2>
+                    <span>TEACHER PORTAL</span>
                 </div>
+            </div>
 
-                <div class="stat-grid">
+            <div class="sidebar-menu">
 
-                    <div class="stat-card blue">
-                        <div>
-                            <p>Lớp phụ trách</p>
-                            <h2 id="stat-classes">0</h2>
+                <p class="menu-heading">MENU CHÍNH</p>
+
+                <a href="#" class="menu-item active" data-page="dashboard">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Tổng quan</span>
+                </a>
+
+                <a href="#" class="menu-item" data-page="grade-entry">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>Tra cứu lớp &amp; nhập điểm</span>
+                </a>
+
+                <a href="#" class="menu-item" data-page="export-subject">
+                    <i class="fa-solid fa-file-export"></i>
+                    <span>Xuất điểm môn học</span>
+                </a>
+
+                <a href="#" class="menu-item" data-page="export-class-avg">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Xuất điểm trung bình lớp</span>
+                </a>
+
+                <a href="#" class="menu-item" data-page="account-info">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <span>Thông tin tài khoản</span>
+                </a>
+
+            </div>
+
+            <div class="sidebar-bottom">
+                <a href="#" class="menu-item logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Đăng xuất</span>
+                </a>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h3>Hệ thống quản lý học sinh</h3>
+                    <p>Xin chào, Giáo viên!</p>
+                </div>
+            </header>
+
+            <section class="content-area">
+
+                <!-- 1. TỔNG QUAN -->
+                <div class="page-section active" id="dashboard">
+
+                    <div class="page-title">
+                        <h1>Tổng quan giảng dạy</h1>
+                        <p>Tra cứu lớp học, nhập điểm từng môn và xuất bảng điểm.</p>
+                    </div>
+
+                    <div class="stat-grid">
+
+                        <div class="stat-card blue">
+                            <div>
+                                <p>Lớp phụ trách</p>
+                                <h2 id="stat-classes">0</h2>
+                            </div>
+                            <i class="fa-solid fa-school"></i>
                         </div>
-                        <i class="fa-solid fa-school"></i>
-                    </div>
 
-                    <div class="stat-card green">
-                        <div>
-                            <p>Môn giảng dạy</p>
-                            <h2 id="stat-subjects">0</h2>
+                        <div class="stat-card green">
+                            <div>
+                                <p>Môn giảng dạy</p>
+                                <h2 id="stat-subjects">0</h2>
+                            </div>
+                            <i class="fa-solid fa-book"></i>
                         </div>
-                        <i class="fa-solid fa-book"></i>
-                    </div>
 
-                    <div class="stat-card orange">
-                        <div>
-                            <p>Tổng học sinh</p>
-                            <h2 id="stat-students">0</h2>
+                        <div class="stat-card orange">
+                            <div>
+                                <p>Tổng học sinh</p>
+                                <h2 id="stat-students">0</h2>
+                            </div>
+                            <i class="fa-solid fa-user-graduate"></i>
                         </div>
-                        <i class="fa-solid fa-user-graduate"></i>
+
+                    </div>
+
+                    <div class="welcome-card">
+                        <h2>Chào mừng đến với cổng thông tin Giáo viên!</h2>
+                        <p>
+                            Sử dụng thanh menu bên trái để tra cứu lớp học, nhập điểm từng môn cho học sinh và xuất bảng
+                            điểm.
+                        </p>
                     </div>
 
                 </div>
 
-                <div class="welcome-card">
-                    <h2>Chào mừng đến với cổng thông tin Giáo viên!</h2>
-                    <p>
-                        Sử dụng thanh menu bên trái để tra cứu lớp học, nhập điểm từng môn cho học sinh và xuất bảng điểm.
-                    </p>
+                <!-- 2. TRA CỨU LỚP HỌC & NHẬP ĐIỂM TỪNG MÔN -->
+                <div class="page-section" id="grade-entry">
+
+                    <div class="page-title">
+                        <h1>Tra cứu lớp học &amp; nhập điểm</h1>
+                        <p>Chọn lớp học và môn học để tra cứu danh sách học sinh và nhập điểm.</p>
+                    </div>
+
+                    <div class="filter-bar">
+                        <div class="filter-group">
+                            <label for="lookup-class">Lớp học</label>
+                            <select id="lookup-class">
+                                <option value="">-- Chọn lớp học --</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="lookup-subject">Môn học</label>
+                            <select id="lookup-subject">
+                                <option value="">-- Chọn môn học --</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="lookup-keyword">Tìm học sinh (Mã / Tên)</label>
+                            <input type="text" id="lookup-keyword" placeholder="Nhập mã HS hoặc họ tên...">
+                        </div>
+
+                        <div class="filter-actions">
+                            <button type="button" class="btn btn-primary" id="btn-search-class">
+                                <i class="fa-solid fa-magnifying-glass"></i> Tra cứu lớp
+                            </button>
+                            <button type="button" class="btn btn-success" id="btn-save-grades">
+                                <i class="fa-solid fa-floppy-disk"></i> Lưu điểm
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="grade-feedback" class="feedback-msg" style="display: none;"></div>
+
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3 id="grade-table-title">Danh sách điểm học sinh</h3>
+                            <span class="table-note">Thang điểm 0 - 10</span>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Mã HS</th>
+                                        <th>Họ và tên</th>
+                                        <th>Điểm 15 phút</th>
+                                        <th>Điểm 1 tiết</th>
+                                        <th>Điểm thi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="grade-entry-tbody">
+                                    <tr>
+                                        <td colspan="6" class="empty-cell">Chưa có dữ liệu.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
                 </div>
 
-            </div>
+                <!-- 3. XUẤT ĐIỂM MÔN HỌC -->
+                <div class="page-section" id="export-subject">
 
-            <!-- 2. TRA CỨU LỚP HỌC & NHẬP ĐIỂM TỪNG MÔN -->
-            <div class="page-section" id="grade-entry">
+                    <div class="page-title">
+                        <h1>Xuất điểm môn học</h1>
+                        <p>Chọn lớp học và môn học để xem và xuất bảng điểm môn học.</p>
+                    </div>
 
-                <div class="page-title">
-                    <h1>Tra cứu lớp học &amp; nhập điểm</h1>
-                    <p>Chọn lớp học và môn học để tra cứu danh sách học sinh và nhập điểm.</p>
+                    <div class="filter-bar">
+                        <div class="filter-group">
+                            <label for="export-sub-class">Lớp học</label>
+                            <select id="export-sub-class">
+                                <option value="">-- Chọn lớp học --</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="export-sub-subject">Môn học</label>
+                            <select id="export-sub-subject">
+                                <option value="">-- Chọn môn học --</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-actions">
+                            <button type="button" class="btn btn-secondary" id="btn-preview-subject">
+                                <i class="fa-solid fa-eye"></i> Xem bảng điểm
+                            </button>
+                            <button type="button" class="btn btn-primary" id="btn-download-subject-csv">
+                                <i class="fa-solid fa-download"></i> Xuất điểm môn học
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h3 id="export-sub-title">Bảng điểm môn học</h3>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Mã HS</th>
+                                        <th>Họ và tên</th>
+                                        <th>Môn học</th>
+                                        <th>Điểm 15 phút</th>
+                                        <th>Điểm 1 tiết</th>
+                                        <th>Điểm thi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="export-subject-tbody">
+                                    <tr>
+                                        <td colspan="7" class="empty-cell">Chưa có dữ liệu.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
                 </div>
 
-                <div class="filter-bar">
-                    <div class="filter-group">
-                        <label for="lookup-class">Lớp học</label>
-                        <select id="lookup-class">
-                            <option value="">-- Chọn lớp học --</option>
-                        </select>
+                <!-- 4. XUẤT ĐIỂM TRUNG BÌNH LỚP HỌC -->
+                <div class="page-section" id="export-class-avg">
+
+                    <div class="page-title">
+                        <h1>Xuất điểm trung bình lớp học</h1>
+                        <p>Xuất điểm trung bình của lớp theo năm học theo biểu mẫu.</p>
                     </div>
 
-                    <div class="filter-group">
-                        <label for="lookup-subject">Môn học</label>
-                        <select id="lookup-subject">
-                            <option value="">-- Chọn môn học --</option>
-                        </select>
+                    <div class="filter-bar">
+                        <div class="filter-group">
+                            <label for="export-avg-year">Năm học</label>
+                            <select id="export-avg-year">
+                                <option value="">-- Chọn năm học --</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="export-avg-class">Lớp học</label>
+                            <select id="export-avg-class">
+                                <option value="">-- Chọn lớp học --</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-actions">
+                            <button type="button" class="btn btn-secondary" id="btn-preview-class-avg">
+                                <i class="fa-solid fa-eye"></i> Xem biểu mẫu
+                            </button>
+                            <button type="button" class="btn btn-primary" id="btn-download-class-avg-csv">
+                                <i class="fa-solid fa-file-export"></i> Xuất ĐTB lớp học
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="filter-group">
-                        <label for="lookup-keyword">Tìm học sinh (Mã / Tên)</label>
-                        <input type="text" id="lookup-keyword" placeholder="Nhập mã HS hoặc họ tên...">
+                    <div class="table-card report-form-card">
+                        <div class="report-form-header">
+                            <h2>BẢNG ĐIỂM MÔN HỌC</h2>
+                            <p id="export-avg-year-label">Năm học: <span id="export-avg-year-value"></span></p>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table report-table" id="class-avg-report-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Họ tên</th>
+                                        <th>Lớp</th>
+                                        <th>Điểm TB HK1</th>
+                                        <th>Điểm TB HK2</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="export-class-avg-tbody">
+                                    <tr>
+                                        <td colspan="5" class="empty-cell">Chưa có dữ liệu.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
-                    <div class="filter-actions">
-                        <button type="button" class="btn btn-primary" id="btn-search-class">
-                            <i class="fa-solid fa-magnifying-glass"></i> Tra cứu lớp
-                        </button>
-                        <button type="button" class="btn btn-success" id="btn-save-grades">
-                            <i class="fa-solid fa-floppy-disk"></i> Lưu điểm
-                        </button>
-                    </div>
                 </div>
 
-                <div id="grade-feedback" class="feedback-msg" style="display: none;"></div>
+                <!-- 5. THÔNG TIN TÀI KHOẢN (TRỐNG) -->
+                <div class="page-section" id="account-info"></div>
 
-                <div class="table-card">
-                    <div class="table-header">
-                        <h3 id="grade-table-title">Danh sách điểm học sinh</h3>
-                        <span class="table-note">Thang điểm 0 - 10</span>
-                    </div>
+            </section>
 
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>STT</th>
-                                    <th>Mã HS</th>
-                                    <th>Họ và tên</th>
-                                    <th>Điểm 15 phút</th>
-                                    <th>Điểm 1 tiết</th>
-                                    <th>Điểm thi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="grade-entry-tbody">
-                                <tr>
-                                    <td colspan="6" class="empty-cell">Chưa có dữ liệu.</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+        </main>
 
-            </div>
+    </div>
 
-            <!-- 3. XUẤT ĐIỂM MÔN HỌC -->
-            <div class="page-section" id="export-subject">
-
-                <div class="page-title">
-                    <h1>Xuất điểm môn học</h1>
-                    <p>Chọn lớp học và môn học để xem và xuất bảng điểm môn học.</p>
-                </div>
-
-                <div class="filter-bar">
-                    <div class="filter-group">
-                        <label for="export-sub-class">Lớp học</label>
-                        <select id="export-sub-class">
-                            <option value="">-- Chọn lớp học --</option>
-                        </select>
-                    </div>
-
-                    <div class="filter-group">
-                        <label for="export-sub-subject">Môn học</label>
-                        <select id="export-sub-subject">
-                            <option value="">-- Chọn môn học --</option>
-                        </select>
-                    </div>
-
-                    <div class="filter-actions">
-                        <button type="button" class="btn btn-secondary" id="btn-preview-subject">
-                            <i class="fa-solid fa-eye"></i> Xem bảng điểm
-                        </button>
-                        <button type="button" class="btn btn-primary" id="btn-download-subject-csv">
-                            <i class="fa-solid fa-download"></i> Xuất điểm môn học
-                        </button>
-                    </div>
-                </div>
-
-                <div class="table-card">
-                    <div class="table-header">
-                        <h3 id="export-sub-title">Bảng điểm môn học</h3>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>STT</th>
-                                    <th>Mã HS</th>
-                                    <th>Họ và tên</th>
-                                    <th>Môn học</th>
-                                    <th>Điểm 15 phút</th>
-                                    <th>Điểm 1 tiết</th>
-                                    <th>Điểm thi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="export-subject-tbody">
-                                <tr>
-                                    <td colspan="7" class="empty-cell">Chưa có dữ liệu.</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-            </div>
-
-          <!-- 4. XUẤT ĐIỂM TRUNG BÌNH LỚP HỌC -->
-            <div class="page-section" id="export-class-avg">
-
-                <div class="page-title">
-                    <h1>Xuất điểm trung bình lớp học</h1>
-                    <p>Xuất điểm trung bình của lớp theo năm học theo biểu mẫu.</p>
-                </div>
-
-                <div class="filter-bar">
-                    <div class="filter-group">
-                        <label for="export-avg-year">Năm học</label>
-                        <select id="export-avg-year">
-                            <option value="">-- Chọn năm học --</option>
-                        </select>
-                    </div>
-
-                    <div class="filter-group">
-                        <label for="export-avg-class">Lớp học</label>
-                        <select id="export-avg-class">
-                            <option value="">-- Chọn lớp học --</option>
-                        </select>
-                    </div>
-
-                    <div class="filter-actions">
-                        <button type="button" class="btn btn-secondary" id="btn-preview-class-avg">
-                            <i class="fa-solid fa-eye"></i> Xem biểu mẫu
-                        </button>
-                        <button type="button" class="btn btn-primary" id="btn-download-class-avg-csv">
-                            <i class="fa-solid fa-file-export"></i> Xuất ĐTB lớp học
-                        </button>
-                    </div>
-                </div>
-
-                <div class="table-card report-form-card">
-                    <div class="report-form-header">
-                        <h2>BẢNG ĐIỂM MÔN HỌC</h2>
-                        <p id="export-avg-year-label">Năm học: <span id="export-avg-year-value"></span></p>
-                    </div>
-
-                    <div class="table-responsive">
-                        <table class="data-table report-table" id="class-avg-report-table">
-                            <thead>
-                                <tr>
-                                    <th>STT</th>
-                                    <th>Họ tên</th>
-                                    <th>Lớp</th>
-                                    <th>Điểm TB HK1</th>
-                                    <th>Điểm TB HK2</th>
-                                </tr>
-                            </thead>
-                            <tbody id="export-class-avg-tbody">
-                                <tr>
-                                    <td colspan="5" class="empty-cell">Chưa có dữ liệu.</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- 5. THÔNG TIN TÀI KHOẢN (TRỐNG) -->
-            <div class="page-section" id="account-info"></div>
-
-        </section>
-
-    </main>
-
-</div>
-
-<script src="{{ url_for('static', filename='js/teacher.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/teacher.js') }}"></script>
 
 </body>
+
 </html>
