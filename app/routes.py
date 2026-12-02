@@ -1,5 +1,5 @@
 from flask import flash, Blueprint, render_template, request, redirect, url_for
-from app.dao import layDanhSachLop, layQuyDinh, themHocSinh,dieuChinhLopHocSinh,layDanhSachLop,layHocSinhChuaCoLop,layHocSinhTheoLop,layLopTheoMa,layQuyDinh, themHocSinhVaoLop,layTongQuanGiaoVu, layTongQuanAdmin, layTongQuanGiaoVien, xacThucDangNhap, layRouteTheoVaiTro
+from app.dao import layDanhSachLop, layQuyDinh, themHocSinh,layDanhSachLop,layQuyDinh,layTongQuanGiaoVu, layTongQuanAdmin, layTongQuanGiaoVien, xacThucDangNhap, layRouteTheoVaiTro
 from flask_login import current_user, login_required, login_user, logout_user
 
 
@@ -55,7 +55,7 @@ def admin():
 #Trang teacher
 @main.route("/teacher")
 def teacher():
-    maGiaoVien = None
+    maGiaoVien = getattr(current_user, "giaoVien", None)
     if getattr(current_user, "is_authenticated", False) and getattr(current_user, "giaoVien", None):
         maGiaoVien = current_user.giaoVien.maGiaoVien
     else:
@@ -87,3 +87,17 @@ def staff():
         flash(msg, "success" if ok else "danger")
         return redirect(url_for("main.staff"))
     return render_template("staff.html", thongKe=thongKe, quyDinh=quyDinh, dsLop=dsLop)
+
+@main.route("/staff", methods=["GET", "POST"])
+def create_class():
+    if request.method == "POST":
+        khoi = request.form.get("khoi", type=int)
+        ten_lop = request.form.get("tenLop", "")
+        si_so_toi_da = request.form.get("siSoToiDa", type=int, default=40)
+
+        ok, msg = taoLopHocMoi(khoi, ten_lop, si_so_toi_da)
+        flash(msg, "success" if ok else "danger")
+        return redirect(url_for("main.create_class", tab="create-class"))
+
+    ds_lop = layDanhSachLopHienThi()
+    return render_template("staff.html", dsLop=ds_lop,)

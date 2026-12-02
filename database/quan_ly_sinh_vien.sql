@@ -171,8 +171,12 @@ INSERT INTO GiaoVien (maGiaoVien, maNguoiDung, monGiangDay) VALUES
 ('GV07', 'ND14', 'Lịch sử'),
 ('GV08', 'ND15', 'Địa lý'),
 ('GV09', 'ND16', 'Tin học'),
-('GV10', 'ND17', 'Giáo dục công dân');
-
+('GV10', 'ND17', 'Giáo dục công dân'),
+('GV11', 'ND06', 'Toán học'),
+('GV12', 'ND07', 'Ngữ văn'),
+('GV13', 'ND18', 'Tiếng Anh'),
+('GV14', 'ND19', 'Tin học'),
+('GV15', 'ND20', 'Vật lý');
 
 INSERT INTO QuyDinh (maQuyDinh, maQuanTri, tuoiToiThieu, tuoiToiDa, siSoToiDa, diemQuaMon, soLopToiThieuMoiKhoi) VALUES
 ('QD01', 'QT01', 15, 20, 40, 5.0,1);

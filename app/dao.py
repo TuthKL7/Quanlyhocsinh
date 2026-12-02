@@ -2,8 +2,33 @@ from app import db
 from app.models import HocSinh, LopHoc, GiaoVien, GiaoVu, MonHoc, QuyDinh, NamHoc, PhanCongGiangDay, NguoiDung
 from sqlalchemy import func
 from datetime import date
-import uuid
+import uuid, re
 from werkzeug.security import check_password_hash, generate_password_hash
+
+
+def layMaNamHocHienTai():
+    hom_nay = date.today()
+
+    nh = (
+        NamHoc.query.filter(
+            NamHoc.ngayBatDau.isnot(None),
+            NamHoc.ngayKetThuc.isnot(None),
+            NamHoc.ngayBatDau <= hom_nay,
+            NamHoc.ngayKetThuc >= hom_nay,
+        )
+        .order_by(NamHoc.ngayBatDau.desc())
+        .first()
+    )
+    if nh:
+        return nh.maNamHoc
+
+    ma_nh_du_kien = f"NH{hom_nay.year}"
+    nh_theo_nam = NamHoc.query.filter_by(maNamHoc=ma_nh_du_kien).first()
+    if nh_theo_nam:
+        return nh_theo_nam.maNamHoc
+
+    return ma_nh_du_kien
+
 
 #ĐĂNG NHẬP
 def xacThucDangNhap(email: str, matKhau: str):
@@ -42,42 +67,62 @@ def layTongQuanAdmin():
   }
 
 def layTongQuanGiaoVien(maGiaoVien: str):
-  if not maGiaoVien:
+    if hasattr(maGiaoVien, "maGiaoVien"):
+        maGiaoVien = maGiaoVien.maGiaoVien
+
+    if not maGiaoVien:
+        return {
+            "lopPhuTrach": "Chưa phân công",
+            "monGiangDay": "Chưa phân công",
+            "tongHocSinh": 0,
+        }
+
+    ma_nh_hien_tai = layMaNamHocHienTai()
+
+    lop_query = (
+        db.session.query(LopHoc.maLopHoc, LopHoc.tenLop, LopHoc.siSoLop)
+        .join(PhanCongGiangDay, PhanCongGiangDay.maLopHoc == LopHoc.maLopHoc)
+        .filter(
+            PhanCongGiangDay.maGiaoVien == maGiaoVien,
+            LopHoc.maLopHoc.isnot(None),
+        )
+    )
+    if ma_nh_hien_tai:
+        lop_query = lop_query.filter(
+            (LopHoc.maNamHoc == ma_nh_hien_tai)
+            | (PhanCongGiangDay.namHoc == ma_nh_hien_tai)
+        )
+
+    lopRows = lop_query.distinct().all()
+
+    dsTenLop = list(dict.fromkeys(row.tenLop for row in lopRows if row.tenLop))
+    lopPhuTrachText = ", ".join(dsTenLop) if dsTenLop else "Chưa phân công"
+    tongSiSo = sum((row.siSoLop or 0) for row in lopRows)
+
+    monRows = (
+        db.session.query(MonHoc.tenMonHoc)
+        .join(PhanCongGiangDay, PhanCongGiangDay.maMonHoc == MonHoc.maMonHoc)
+        .filter(
+            PhanCongGiangDay.maGiaoVien == maGiaoVien,
+            MonHoc.tenMonHoc.isnot(None),
+        )
+        .distinct()
+        .all()
+    )
+    dsTenMon = list(dict.fromkeys(row.tenMonHoc for row in monRows if row.tenMonHoc))
+
+    if not dsTenMon:
+        gv = GiaoVien.query.filter_by(maGiaoVien=maGiaoVien).first()
+        if gv and gv.monGiangDay:
+            dsTenMon = [gv.monGiangDay]
+
+    monGiangDayText = ", ".join(dsTenMon) if dsTenMon else "Chưa phân công"
+
     return {
-        "lopPhuTrach": 0,
-        "monGiangDay": 0,
-        "tongHocSinh": 0,
+        "lopPhuTrach": lopPhuTrachText,
+        "monGiangDay": monGiangDayText,
+        "tongHocSinh": tongSiSo,
     }
-
-  lopRows = (
-      PhanCongGiangDay.query.with_entities(PhanCongGiangDay.maLopHoc)
-      .filter(
-          PhanCongGiangDay.maGiaoVien == maGiaoVien,
-          PhanCongGiangDay.maLopHoc.isnot(None),
-      ).distinct().all()
-  )
-  dsMaLop = [row.maLopHoc for row in lopRows]
-
-  soMon = (
-      PhanCongGiangDay.query.with_entities(PhanCongGiangDay.maMonHoc)
-      .filter(
-          PhanCongGiangDay.maGiaoVien == maGiaoVien,
-          PhanCongGiangDay.maMonHoc.isnot(None),
-      ).distinct().count()
-  )
-
-  if dsMaLop:
-    soHocSinh = (
-        HocSinh.query.with_entities(HocSinh.maHocSinh).filter(HocSinh.maLopHoc.in_(dsMaLop)).distinct().count())
-  else:
-    soHocSinh = 0
-
-  return {
-      "lopPhuTrach": len(dsMaLop),
-      "monGiangDay": soMon,
-      "tongHocSinh": soHocSinh,
-  }
-
 
 def layTongQuanGiaoVu():
   return{
@@ -228,121 +273,58 @@ def themHocSinh(formData: dict, maGiaoVu: str = None):
     db.session.rollback()
     return False, f"Lỗi khi lưu hồ sơ học sinh: {str(e)}", None
 
-"""LẬP DANH SÁCH LỚP
-"""
-def layDanhSachLop():
-  return LopHoc.query.order_by(LopHoc.khoi.asc(), LopHoc.tenLop.asc()).all()
 
+"""LỚP HỌC  """
 
-def layLopTheoMa(maLopHoc: str):
-  if not maLopHoc:
-    return None
-  return LopHoc.query.filter_by(maLopHoc=maLopHoc).first()
+def sinhMaLopHoc():
+  ds_lop = LopHoc.query.with_entities(LopHoc.maLopHoc).all()
+  max_so = 0
 
+  for (ma,) in ds_lop:
+    if not ma:
+      continue
+    match = re.fullmatch(r"LH(\d+)", ma.strip(), re.IGNORECASE)
+    if match:
+      max_so = max(max_so, int(match.group(1)))
 
-def layHocSinhTheoLop(maLopHoc: str):
-  if not maLopHoc:
-    return []
-  return (
-      HocSinh.query.filter_by(maLopHoc=maLopHoc)
-      .order_by(HocSinh.hoTen.asc(), HocSinh.maHocSinh.asc())
-      .all()
-  )
+  return f"LH{max_so + 1:02d}"
 
+def hienThiDanhSachLop():
+  query = LopHoc.query.order_by(LopHoc.maNamHoc.desc(), LopHoc.khoi.asc(), LopHoc.tenLop.asc())
+  return query.all()
 
-def layHocSinhChuaCoLop():
-  return (
-      HocSinh.query.filter(HocSinh.maLopHoc.is_(None))
-      .order_by(HocSinh.hoTen.asc(), HocSinh.maHocSinh.asc())
-      .all()
-  )
+def taoLopHocMoi(khoi: int, ten_lop: str, si_so_toi_da: int):
+    ten_lop_chuan = (ten_lop or "").strip()
+    if not ten_lop_chuan:
+        return False, "Vui lòng nhập tên lớp học dạng (NH + năm)."
 
+    if khoi not in (10, 11, 12):
+        return False, "Khối lớp phải là 10, 11 hoặc 12."
 
-def kiemTraSiSoLop(lopObj: LopHoc, soHocSinhThemMoi: int, quyDinh: dict):
-  siSoHienTai = HocSinh.query.filter_by(maLopHoc=lopObj.maLopHoc).count()
-  siSoToiDa = (
-      lopObj.siSoLop
-      if (lopObj.siSoLop and lopObj.siSoLop > 0)
-      else quyDinh["siSoToiDa"]
-  )
-  # Lưu ý: nếu lopObj.siSoLop là sĩ số hiện tại thì dùng quyDinh["siSoToiDa"] làm trần tối đa
-  siSoToiDa = quyDinh["siSoToiDa"]
-  if siSoHienTai + soHocSinhThemMoi > siSoToiDa:
-    return (
-        False,
-        (
-            f"Lớp {lopObj.tenLop} hiện đã đủ sĩ số."
-        ),
+    quy_dinh = QuyDinh.query.first()
+    if quy_dinh and quy_dinh.siSoToiDa and si_so_toi_da > quy_dinh.siSoToiDa:
+        return False, f"Sĩ số tối đa không được vượt quá {quy_dinh.siSoToiDa} học sinh/lớp."
+    if si_so_toi_da <= 0:
+        return False, "Sĩ số tối đa phải lớn hơn 0."
+
+    ma_nam_hoc = layMaNamHocHienTai()
+
+    lop_da_ton_tai = LopHoc.query.filter(
+        LopHoc.maNamHoc == ma_nam_hoc,
+        db.func.lower(LopHoc.tenLop) == ten_lop_chuan.lower(),
+    ).first()
+
+    if lop_da_ton_tai:
+        return False, f"Lớp '{ten_lop_chuan}' đã tồn tại trong năm học hiện tại."
+
+    lop_moi = LopHoc(
+        maLopHoc=_sinhMaLopHocMoi(),
+        maNamHoc=ma_nam_hoc,
+        tenLop=ten_lop_chuan,
+        khoi=khoi,
+        siSoLop=si_so_toi_da,
     )
-  return True, "Sĩ số hợp lệ."
-
-
-def capNhatSiSoLop(maLopHoc: str):
-  lopObj = layLopTheoMa(maLopHoc)
-  if lopObj:
-    lopObj.siSoLop = HocSinh.query.filter_by(maLopHoc=maLopHoc).count()
-
-
-def themHocSinhVaoLop(maLopHoc: str, danhSachMaHocSinh: list[str]):
-  lopObj = layLopTheoMa(maLopHoc)
-  if not lopObj:
-    return False, "Vui lòng chọn lớp học hợp lệ."
-
-  maDaCo = {hs.maHocSinh for hs in layHocSinhTheoLop(maLopHoc)}
-  maCanThem = [
-      ma.strip()
-      for ma in set(danhSachMaHocSinh or [])
-      if ma and ma.strip() and ma.strip() not in maDaCo
-  ]
-
-  if not maCanThem:
-    return False, "Vui lòng chọn ít nhất một học sinh chưa có lớp."
-
-  quyDinh = layQuyDinh()
-  okSiSo, msgSiSo = kiemTraSiSoLop(lopObj, len(maCanThem), quyDinh)
-  if not okSiSo:
-    return False, msgSiSo
-
-  try:
-    for maHs in maCanThem:
-      hs = HocSinh.query.filter_by(maHocSinh=maHs).first()
-      if not hs:
-        db.session.rollback()
-        return False, f"Không tìm thấy học sinh {maHs}."
-      hs.maLopHoc = maLopHoc
-
-    capNhatSiSoLop(maLopHoc)
+    db.session.add(lop_moi)
     db.session.commit()
-    return True, f"Đã thêm {len(maCanThem)} học sinh vào lớp {lopObj.tenLop}."
-  except Exception as e:
-    db.session.rollback()
-    return False, f"Lỗi khi lập danh sách lớp: {str(e)}"
+    return True, f"Đã tạo lớp '{ten_lop_chuan}' cho năm học {ma_nam_hoc} thành công."
 
-
-def dieuChinhLopHocSinh(maHocSinh: str, maLopMoi: str | None):
-  hs = HocSinh.query.filter_by(maHocSinh=maHocSinh).first()
-  if not hs:
-    return False, "Không tìm thấy học sinh."
-
-  maLopCu = hs.maLopHoc
-  if maLopMoi:
-    lopMoi = layLopTheoMa(maLopMoi)
-    if not lopMoi:
-      return False, "Lớp chuyển đến không tồn tại."
-    if maLopCu != maLopMoi:
-      quyDinh = layQuyDinh()
-      okSiSo, msgSiSo = kiemTraSiSoLop(lopMoi, 1, quyDinh)
-      if not okSiSo:
-        return False, msgSiSo
-
-  try:
-    hs.maLopHoc = maLopMoi if maLopMoi else None
-    if maLopCu:
-      capNhatSiSoLop(maLopCu)
-    if maLopMoi:
-      capNhatSiSoLop(maLopMoi)
-    db.session.commit()
-    return True, "Đã cập nhật lớp cho học sinh."
-  except Exception as e:
-    db.session.rollback()
-    return False, f"Lỗi khi điều chỉnh lớp: {str(e)}"

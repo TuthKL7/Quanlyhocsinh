@@ -91,7 +91,8 @@
                         <div class="stat-card blue">
                             <div>
                                 <p>Lớp phụ trách</p>
-                                <h2 id="stat-classes">{{ thongKeGV.lopPhuTrach if thongKeGV else 0 }}</h2>
+                                <h2 id="stat-classes">{{ thongKeGV.lopPhuTrach if thongKeGV else 'Chưa phân công' }}
+                                </h2>
                             </div>
                             <i class="fa-solid fa-school"></i>
                         </div>
@@ -99,7 +100,8 @@
                         <div class="stat-card green">
                             <div>
                                 <p>Môn giảng dạy</p>
-                                <h2 id="stat-subjects">{{ thongKeGV.monGiangDay if thongKeGV else 0 }}</h2>
+                                <h2 id="stat-subjects">{{ thongKeGV.monGiangDay if thongKeGV else 'Chưa phân công' }}
+                                </h2>
                             </div>
                             <i class="fa-solid fa-book"></i>
                         </div>

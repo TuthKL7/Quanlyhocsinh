@@ -448,9 +448,22 @@
                                     </tr>
                                 </thead>
                                 <tbody id="class-list-overview-tbody">
+                                <tbody id="class-list-overview-tbody">
+                                    {% if dsLop %}
+                                    {% for lop in dsLop %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ lop.khoi }}</td>
+                                        <td>{{ lop.tenLop }}</td>
+                                        <td>{{ lop.siSoLop }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% else %}
                                     <tr>
                                         <td colspan="4" class="empty-cell">Chưa có dữ liệu.</td>
                                     </tr>
+                                    {% endif %}
+                                </tbody>
                                 </tbody>
                             </table>
                         </div>
