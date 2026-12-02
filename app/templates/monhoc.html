@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quản lý môn học</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+
+<body>
+
+<div class="content-area">
+
+    <!-- TIÊU ĐỀ -->
+    <div class="page-title">
+        <h1>Quản lý môn học</h1>
+        <p>Danh sách và quản lý thông tin môn học.</p>
+    </div>
+
+    <!-- THÔNG BÁO -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="notice">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- FORM THÊM MÔN HỌC -->
+    <div class="content-card">
+        <h2>Thêm môn học</h2>
+
+        <form action="{{ url_for('main.themMonHocAdmin') }}"
+              method="POST">
+
+            <label>Mã môn học</label>
+            <input type="text" name="maMonHoc"
+                   placeholder="Nhập mã môn học" required>
+
+            <label>Tên môn học</label>
+            <input type="text" name="tenMonHoc"
+                   placeholder="Nhập tên môn học" required>
+
+            <button type="submit">Thêm môn học</button>
+        </form>
+    </div>
+
+    <!-- TÌM KIẾM -->
+    <div class="content-card">
+        <h2>Danh sách môn học</h2>
+
+        <form method="GET"
+              action="{{ url_for('main.danhSachMonHoc') }}">
+
+            <input type="text"
+                   name="tuKhoa"
+                   value="{{ tuKhoa }}"
+                   placeholder="Nhập mã hoặc tên môn học">
+
+            <button type="submit">Tìm kiếm</button>
+
+            <a href="{{ url_for('main.danhSachMonHoc') }}">
+                Làm mới
+            </a>
+        </form>
+
+        <!-- BẢNG DANH SÁCH -->
+        <table class="subject-table">
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Mã môn học</th>
+                    <th>Tên môn học</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for mon in dsMonHoc %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ mon.maMonHoc }}</td>
+                    <td>{{ mon.tenMonHoc }}</td>
+
+                    <td>
+                        <!-- FORM CẬP NHẬT -->
+                        <form method="POST"
+                              action="{{ url_for('main.suaMonHocAdmin',maMonHoc=mon.maMonHoc) }}">
+
+                            <input type="text"
+                                   name="tenMonHoc"
+                                   value="{{ mon.tenMonHoc }}"
+                                   required>
+
+                            <button type="submit">Cập nhật</button>
+                        </form>
+
+                        <!-- FORM XÓA -->
+                        <form method="POST"
+                              action="{{ url_for('main.xoaMonHocAdmin',maMonHoc=mon.maMonHoc) }}"
+                              onsubmit="return confirm('Bạn có chắc muốn xóa môn học này?');">
+
+                            <button type="submit">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="4">Không tìm thấy môn học nào.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>

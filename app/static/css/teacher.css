@@ -1,3 +1,8 @@
+
+/* =========================================
+   1. RESET VÀ CẤU HÌNH CHUNG
+========================================= */
+
 * {
     margin: 0;
     padding: 0;
@@ -15,7 +20,15 @@ body {
     min-height: 100vh;
 }
 
-/* SIDEBAR */
+button,
+input,
+select {
+    font-family: inherit;
+}
+
+/* =========================================
+   2. SIDEBAR
+========================================= */
 
 .sidebar {
     width: 270px;
@@ -27,7 +40,7 @@ body {
 }
 
 .sidebar-logo {
-    height: 85px;
+    min-height: 85px;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -116,7 +129,9 @@ body {
     color: #ffffff;
 }
 
-/* MAIN CONTENT - NỀN TRẮNG */
+/* =========================================
+   3. MAIN CONTENT
+========================================= */
 
 .main-content {
     flex: 1;
@@ -125,13 +140,13 @@ body {
 }
 
 .topbar {
-    height: 85px;
+    min-height: 85px;
     background: #ffffff;
     border-bottom: 1px solid #e7ebf2;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 30px;
+    padding: 15px 30px;
 }
 
 .topbar-left h3 {
@@ -149,6 +164,10 @@ body {
     background: #ffffff;
 }
 
+.page-title {
+    margin-bottom: 20px;
+}
+
 .page-title h1 {
     font-size: 24px;
     margin-bottom: 8px;
@@ -157,6 +176,7 @@ body {
 .page-title p {
     color: #8a96a7;
     font-size: 13px;
+    line-height: 1.5;
 }
 
 .page-section {
@@ -167,7 +187,9 @@ body {
     display: block;
 }
 
-/* STATISTICS */
+/* =========================================
+   4. THỐNG KÊ TỔNG QUAN
+========================================= */
 
 .stat-grid {
     display: grid;
@@ -201,9 +223,17 @@ body {
     font-size: 28px;
 }
 
-.blue > i { color: #3986e8; }
-.green > i { color: #24b47e; }
-.orange > i { color: #f2a541; }
+.blue > i {
+    color: #3986e8;
+}
+
+.green > i {
+    color: #24b47e;
+}
+
+.orange > i {
+    color: #f2a541;
+}
 
 .welcome-card {
     background: #ffffff;
@@ -224,7 +254,9 @@ body {
     line-height: 1.6;
 }
 
-/* FILTER & BUTTONS */
+/* =========================================
+   5. BỘ LỌC VÀ NÚT CHỨC NĂNG
+========================================= */
 
 .filter-bar {
     margin-top: 22px;
@@ -254,6 +286,7 @@ body {
 
 .filter-group select,
 .filter-group input {
+    width: 100%;
     height: 38px;
     padding: 0 12px;
     border: 1px solid #cbd5e1;
@@ -263,6 +296,13 @@ body {
     background: #ffffff;
 }
 
+.filter-group select:focus,
+.filter-group input:focus {
+    outline: none;
+    border-color: #2878df;
+    box-shadow: 0 0 0 3px rgba(40, 120, 223, 0.1);
+}
+
 .filter-actions {
     display: flex;
     gap: 10px;
@@ -270,7 +310,7 @@ body {
 }
 
 .btn {
-    height: 38px;
+    min-height: 38px;
     padding: 0 16px;
     border: none;
     border-radius: 8px;
@@ -279,7 +319,9 @@ body {
     cursor: pointer;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
+    transition: background 0.2s;
 }
 
 .btn-primary {
@@ -309,18 +351,35 @@ body {
     background: #1c9668;
 }
 
+/* =========================================
+   6. THÔNG BÁO
+========================================= */
+
 .feedback-msg {
     margin-top: 14px;
     padding: 12px 16px;
     border-radius: 8px;
     font-size: 13px;
     font-weight: 600;
-    background: #e9f9f1;
+}
+
+.feedback-msg.success {
+    display: block;
     color: #167c54;
+    background: #e9f9f1;
     border: 1px solid #b7ebd1;
 }
 
-/* TABLES */
+.feedback-msg.error {
+    display: block;
+    color: #b42318;
+    background: #fff0ef;
+    border: 1px solid #f3c1bd;
+}
+
+/* =========================================
+   7. THẺ BẢNG VÀ BẢNG DỮ LIỆU
+========================================= */
 
 .table-card {
     margin-top: 20px;
@@ -350,6 +409,7 @@ body {
 }
 
 .table-responsive {
+    width: 100%;
     overflow-x: auto;
 }
 
@@ -373,31 +433,127 @@ body {
     white-space: nowrap;
 }
 
+.data-table tbody tr:hover {
+    background: #f8fbff;
+}
+
 .empty-cell {
     text-align: center !important;
     color: #8a96a7;
     padding: 24px 14px !important;
 }
 
+/* =========================================
+   8. QUY ĐỊNH NHẬP ĐIỂM
+========================================= */
+
+.grade-rule-content {
+    padding: 18px 20px;
+}
+
+.grade-rule-content p {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: #536276;
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+
+.grade-rule-content p:last-child {
+    margin-bottom: 0;
+}
+
+.grade-rule-content i {
+    color: #2878df;
+    width: 16px;
+}
+
+/* =========================================
+   9. BẢNG NHẬP ĐIỂM
+========================================= */
+
+.grade-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.grade-table {
+    min-width: 1100px;
+}
+
+.grade-table th,
+.grade-table td {
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.grade-table th:nth-child(3),
+.grade-table td:nth-child(3) {
+    min-width: 190px;
+    text-align: left;
+}
+
 .grade-input {
-    width: 72px;
+    width: 65px;
     height: 34px;
-    padding: 0 8px;
+    padding: 5px;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     text-align: center;
     font-size: 13px;
+    background: #ffffff;
 }
 
 .grade-input:focus {
     outline: none;
     border-color: #2878df;
+    box-shadow: 0 0 0 2px rgba(40, 120, 223, 0.12);
+}
+
+.grade-input.invalid {
+    border-color: #dc3545;
+    background: #fff5f5;
+}
+
+.grade-group-header {
+    background: #eaf2fd !important;
+    color: #1e5fae !important;
+    text-align: center !important;
+}
+
+.grade-column-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.grade-column-actions button {
+    border: 1px solid #2878df;
+    background: #ffffff;
+    color: #2878df;
+    border-radius: 7px;
+    padding: 9px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.grade-column-actions button:hover {
+    background: #eef4fc;
 }
 
 .avg-badge {
     font-weight: 700;
     color: #2878df;
 }
+
+/* =========================================
+   10. THỐNG KÊ ĐIỂM
+========================================= */
 
 .summary-strip {
     margin-top: 16px;
@@ -414,7 +570,10 @@ body {
     font-size: 13px;
     color: #1e3a8a;
 }
-/* BIỂU MẪU BẢNG ĐIỂM TRUNG BÌNH LỚP */
+
+/* =========================================
+   11. BIỂU MẪU XUẤT BÁO CÁO
+========================================= */
 
 .report-form-card {
     padding: 24px;
@@ -430,7 +589,7 @@ body {
     font-weight: 700;
     letter-spacing: 0.5px;
     color: #1e293b;
-    margin-bottom: 10px;
+    margin-bottom: 15px;
 }
 
 .report-form-header p {
@@ -438,38 +597,152 @@ body {
     color: #334155;
     text-align: left;
     max-width: 720px;
-    margin: 0 auto;
+    margin: 6px auto;
+}
+
+.report-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 30px;
+    margin: 18px auto;
+    max-width: 850px;
+    text-align: left;
+}
+
+.report-info-grid p {
+    font-size: 13px;
+    color: #334155;
+}
+
+.report-info-grid strong {
+    color: #1e293b;
 }
 
 .report-table {
+    min-width: 650px;
     border: 1px solid #cbd5e1;
 }
 
 .report-table th,
 .report-table td {
+    padding: 11px 10px;
     border: 1px solid #cbd5e1;
     text-align: center;
+}
+
+.report-table th {
+    background: #f1f5f9;
+    color: #334155;
 }
 
 .report-table td:nth-child(2) {
     text-align: left;
 }
 
-/* RESPONSIVE */
+/* =========================================
+   12. THÔNG TIN TÀI KHOẢN
+========================================= */
+
+.account-info-card {
+    max-width: 850px;
+}
+
+.account-info-content {
+    padding: 22px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.account-info-item {
+    padding: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.account-info-item label {
+    display: block;
+    color: #8995a6;
+    font-size: 12px;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.account-info-item p {
+    color: #263445;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   13. RESPONSIVE - TABLET
+========================================= */
 
 @media (max-width: 1000px) {
     .stat-grid {
         grid-template-columns: repeat(2, 1fr);
     }
+
+    .sidebar {
+        width: 230px;
+    }
+
+    .content-area {
+        padding: 24px;
+    }
 }
 
+/* =========================================
+   14. RESPONSIVE - MOBILE
+========================================= */
+
 @media (max-width: 700px) {
+    .admin-container {
+        flex-direction: column;
+    }
+
     .sidebar {
-        width: 220px;
+        width: 100%;
+        min-height: auto;
+    }
+
+    .sidebar-logo {
+        min-height: 70px;
+    }
+
+    .sidebar-menu {
+        padding: 12px;
+    }
+
+    .sidebar-menu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .menu-heading {
+        width: 100%;
+    }
+
+    .menu-item {
+        width: auto;
+        flex: 1 1 145px;
+        margin-bottom: 0;
+    }
+
+    .sidebar-bottom {
+        padding: 8px 12px;
+    }
+
+    .sidebar-bottom .menu-item {
+        width: 100%;
     }
 
     .topbar {
-        padding: 0 15px;
+        padding: 15px;
+        min-height: 75px;
     }
 
     .content-area {
@@ -478,5 +751,43 @@ body {
 
     .stat-grid {
         grid-template-columns: 1fr;
+    }
+
+    .filter-bar {
+        padding: 15px;
+    }
+
+    .filter-group {
+        min-width: 100%;
+    }
+
+    .filter-actions {
+        width: 100%;
+    }
+
+    .filter-actions .btn {
+        flex: 1;
+    }
+
+    .report-form-card {
+        padding: 15px;
+    }
+
+    .report-info-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .account-info-content {
+        grid-template-columns: 1fr;
+        padding: 15px;
+    }
+
+    .table-card {
+        border-radius: 8px;
+    }
+
+    .page-title h1 {
+        font-size: 21px;
     }
 }

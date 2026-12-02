@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 
@@ -6,18 +7,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <!-- CSS giao diện Admin -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Thư viện icon -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 
 <body>
 
     <div class="admin-container">
 
-        <!-- SIDEBAR -->
+        <!-- ================= SIDEBAR ================= -->
         <aside class="sidebar">
 
+            <!-- Logo hệ thống -->
             <div class="sidebar-logo">
                 <i class="fa-solid fa-graduation-cap"></i>
                 <div>
@@ -26,10 +32,12 @@
                 </div>
             </div>
 
+            <!-- Danh sách menu -->
             <div class="sidebar-menu">
 
                 <p class="menu-heading">MENU CHÍNH</p>
 
+                <!-- Trang tổng quan -->
                 <a href="#" class="menu-item active" data-page="dashboard">
                     <i class="fa-solid fa-house"></i>
                     <span>Tổng quan</span>
@@ -66,7 +74,7 @@
                         <a href="#" data-page="year-update">Cập nhật năm học</a>
                         <a href="#" data-page="year-delete">Xóa năm học</a>
                         <a href="#" data-page="year-search">Tìm kiếm năm học</a>
-                        <a href="#" data-page="year-current">Thiết lập năm học hiện tại</a>
+                        <a href="#" data-page="year-current">Năm học hiện tại</a>
                     </div>
                 </div>
 
@@ -119,7 +127,7 @@
                     </div>
                 </div>
 
-                <!-- THÔNG TIN TÀI KHOẢN (CHUYỂN TỪ ADMIN XUỐNG) -->
+                <!-- THÔNG TIN TÀI KHOẢN -->
                 <a href="#" class="menu-item" data-page="account-info">
                     <i class="fa-solid fa-circle-user"></i>
                     <span>Thông tin tài khoản</span>
@@ -127,8 +135,9 @@
 
             </div>
 
+            <!-- Đăng xuất -->
             <div class="sidebar-bottom">
-                <a href="{{ url_for('main.logout')}}" class="menu-item logout">
+                <a href="{{ url_for('main.logout') }}" class="menu-item logout">
                     <i class="fa-solid fa-right-from-bracket"></i>
                     <span>Đăng xuất</span>
                 </a>
@@ -136,19 +145,25 @@
 
         </aside>
 
-        <!-- MAIN CONTENT -->
+        <!-- ================= MAIN CONTENT ================= -->
         <main class="main-content">
 
+            <!-- Thanh tiêu đề -->
             <header class="topbar">
                 <div class="topbar-left">
                     <h3>Hệ thống quản lý học sinh</h3>
-                    <p>Xin chào, Quản trị viên {{ current_user.hoTen if current_user.is_authenticated else '' }}!</p>
+
+                    <p>
+                        Xin chào, Quản trị viên
+                        {{ current_user.hoTen if current_user.is_authenticated else '' }}!
+                    </p>
                 </div>
             </header>
 
+            <!-- Khu vực hiển thị nội dung -->
             <section class="content-area">
 
-                <!-- TRANG TỔNG QUAN -->
+                <!-- ================= TRANG TỔNG QUAN ================= -->
                 <div class="page-section active" id="dashboard">
 
                     <div class="page-title">
@@ -156,12 +171,13 @@
                         <p>Chào mừng bạn đến với hệ thống quản lý học sinh.</p>
                     </div>
 
+                    <!-- Các thẻ thống kê -->
                     <div class="stat-grid">
 
                         <div class="stat-card blue">
                             <div>
                                 <p>Tổng số học sinh</p>
-                                <h2>{{thongKe.tongHocSinh}}</h2>
+                                <h2>{{ thongKe.tongHocSinh }}</h2>
                             </div>
                             <i class="fa-solid fa-user-graduate"></i>
                         </div>
@@ -169,7 +185,7 @@
                         <div class="stat-card green">
                             <div>
                                 <p>Tổng số giáo viên</p>
-                                <h2>{{thongKe.tongGiaoVien}}</h2>
+                                <h2>{{ thongKe.tongGiaoVien }}</h2>
                             </div>
                             <i class="fa-solid fa-chalkboard-user"></i>
                         </div>
@@ -177,7 +193,7 @@
                         <div class="stat-card red">
                             <div>
                                 <p>Tổng số giáo vụ</p>
-                                <h2>{{thongKe.tongGiaoVu}}</h2>
+                                <h2>{{ thongKe.tongGiaoVu }}</h2>
                             </div>
                             <i class="fa-solid fa-user-tie"></i>
                         </div>
@@ -185,7 +201,7 @@
                         <div class="stat-card orange">
                             <div>
                                 <p>Tổng số môn học</p>
-                                <h2>{{thongKe.tongMonHoc}}</h2>
+                                <h2>{{ thongKe.tongMonHoc }}</h2>
                             </div>
                             <i class="fa-solid fa-book-open"></i>
                         </div>
@@ -193,15 +209,14 @@
                         <div class="stat-card purple">
                             <div>
                                 <p>Tổng số tài khoản</p>
-                                <h2>{{thongKe.tongNguoiDung}}</h2>
+                                <h2>{{ thongKe.tongNguoiDung }}</h2>
                             </div>
                             <i class="fa-solid fa-users"></i>
                         </div>
 
-
-
                     </div>
 
+                    <!-- Lời chào -->
                     <div class="welcome-card">
                         <h2>Chào mừng đến với trang quản trị!</h2>
                         <p>
@@ -212,8 +227,10 @@
 
                 </div>
 
-                <!-- CÁC TRANG KHÁC -->
+                <!-- ================= CÁC TRANG CHỨC NĂNG ================= -->
                 <div class="page-section" id="other-page">
+
+                    <!-- Tiêu đề chức năng -->
                     <div class="page-title">
                         <h1 id="section-title">Nội dung</h1>
                         <p id="section-description">
@@ -221,11 +238,1145 @@
                         </p>
                     </div>
 
-                    <div class="content-card">
-                        <i class="fa-solid fa-folder-open"></i>
-                        <h2 id="section-name">Chức năng đang được chọn</h2>
-                        <p>Đây là khu vực giao diện dành cho chức năng này.</p>
+                    <!-- Thông báo từ Flask -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% for category, message in messages %}
+                            <div class="notice {{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endwith %}
+
+                    <!-- ====================================== -->
+                    <!-- 1. DANH SÁCH MÔN HỌC -->
+                    <!-- ====================================== -->
+                    <div id="subject-list-content" class="subject-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Danh sách môn học</h2>
+                            <p>Danh sách tất cả môn học hiện có trong hệ thống.</p>
+
+                            <table class="subject-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Mã môn học</th>
+                                        <th>Tên môn học</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for mon in dsMonHoc %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ mon.maMonHoc }}</td>
+                                        <td>{{ mon.tenMonHoc }}</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="3">Chưa có môn học nào.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+
+                        </div>
                     </div>
+
+                    <!-- ====================================== -->
+                    <!-- 2. THÊM MÔN HỌC -->
+                    <!-- ====================================== -->
+                    <div id="subject-add-content" class="subject-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Thêm môn học</h2>
+                            <p>Nhập thông tin để thêm môn học mới vào hệ thống.</p>
+
+                            <form action="{{ url_for('main.themMonHocAdmin') }}" method="POST">
+
+                                <label for="maMonHoc">Mã môn học</label>
+                                <input type="text" id="maMonHoc" name="maMonHoc"
+                                       placeholder="Nhập mã môn học" required>
+
+                                <label for="tenMonHoc">Tên môn học</label>
+                                <input type="text" id="tenMonHoc" name="tenMonHoc"
+                                       placeholder="Nhập tên môn học" required>
+
+                                <button type="submit">
+                                    <i class="fa-solid fa-plus"></i>
+                                    Thêm môn học
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 3. CẬP NHẬT MÔN HỌC -->
+                    <!-- ====================================== -->
+                    <div id="subject-update-content" class="subject-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Cập nhật môn học</h2>
+                            <p>Chỉnh sửa tên môn học trong danh sách bên dưới.</p>
+
+                            <table class="subject-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Mã môn học</th>
+                                        <th>Tên môn học</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for mon in dsMonHoc %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ mon.maMonHoc }}</td>
+                                        <td>
+                                            <form action="{{ url_for('main.suaMonHocAdmin', maMonHoc=mon.maMonHoc) }}"
+                                                  method="POST">
+                                                <input type="text" name="tenMonHoc"
+                                                       value="{{ mon.tenMonHoc }}" required>
+
+                                                <button type="submit">
+                                                    <i class="fa-solid fa-pen"></i>
+                                                    Cập nhật
+                                                </button>
+                                            </form>
+                                        </td>
+                                        <td>Chỉnh sửa tên môn học</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="4">Chưa có môn học nào.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 4. XÓA MÔN HỌC -->
+                    <!-- ====================================== -->
+                    <div id="subject-delete-content" class="subject-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Xóa môn học</h2>
+                            <p>Chọn môn học cần xóa khỏi hệ thống.</p>
+
+                            <table class="subject-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Mã môn học</th>
+                                        <th>Tên môn học</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for mon in dsMonHoc %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ mon.maMonHoc }}</td>
+                                        <td>{{ mon.tenMonHoc }}</td>
+                                        <td>
+                                            <form action="{{ url_for('main.xoaMonHocAdmin', maMonHoc=mon.maMonHoc) }}"
+                                                  method="POST"
+                                                  onsubmit="return confirm('Bạn có chắc muốn xóa môn học này?')">
+                                                <button type="submit">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                    Xóa
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="4">Chưa có môn học nào.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 5. TÌM KIẾM MÔN HỌC -->
+                    <!-- ====================================== -->
+                    <div id="subject-search-content" class="subject-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Tìm kiếm môn học</h2>
+                            <p>Tìm môn học theo mã môn học hoặc tên môn học.</p>
+
+                            <form action="{{ url_for('main.admin') }}" method="GET">
+                                <input type="hidden" name="page" value="subject-search">
+
+                                <label for="tuKhoa">Từ khóa tìm kiếm</label>
+                                <input type="text" id="tuKhoa" name="tuKhoa"
+                                       placeholder="Nhập mã hoặc tên môn học"
+                                       value="{{ request.args.get('tuKhoa', '') }}">
+
+                                <button type="submit">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    Tìm kiếm
+                                </button>
+                            </form>
+
+                            <hr>
+
+                            <h3>Kết quả tìm kiếm</h3>
+
+                            <table class="subject-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Mã môn học</th>
+                                        <th>Tên môn học</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for mon in dsMonHoc %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ mon.maMonHoc }}</td>
+                                        <td>{{ mon.tenMonHoc }}</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="3">Không tìm thấy môn học phù hợp.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 6. DANH SÁCH NĂM HỌC -->
+                    <!-- ====================================== -->
+                    <div id="year-list-content" class="year-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Danh sách năm học</h2>
+                            <p>Danh sách tất cả năm học hiện có trong hệ thống.</p>
+
+                            <table class="subject-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Mã năm học</th>
+                                        <th>Tên năm học</th>
+                                        <th>Ngày bắt đầu</th>
+                                        <th>Ngày kết thúc</th>
+                                        <th>Trạng thái</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for namHoc in dsNamHoc %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ namHoc.maNamHoc }}</td>
+                                        <td>{{ namHoc.tenNamHoc }}</td>
+                                        <td>{{ namHoc.ngayBatDau or 'Chưa cập nhật' }}</td>
+                                        <td>{{ namHoc.ngayKetThuc or 'Chưa cập nhật' }}</td>
+                                        <td>
+                                            {% if namHocHienTai and namHoc.maNamHoc == namHocHienTai.maNamHoc %}
+                                                Năm học hiện tại
+                                            {% else %}
+                                                Không phải hiện tại
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="6">Chưa có năm học nào.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 7. THÊM NĂM HỌC -->
+                    <!-- ====================================== -->
+                    <div id="year-add-content" class="year-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Thêm năm học</h2>
+                            <p>Nhập thông tin để thêm năm học mới vào hệ thống.</p>
+
+                            <form action="{{ url_for('main.themNamHocAdmin') }}" method="POST">
+
+                                <label for="maNamHoc">Mã năm học</label>
+                                <input type="text" id="maNamHoc" name="maNamHoc"
+                                       placeholder="Ví dụ: NH2026" required>
+
+                                <label for="tenNamHoc">Tên năm học</label>
+                                <input type="text" id="tenNamHoc" name="tenNamHoc"
+                                       placeholder="Ví dụ: Năm học 2026-2027" required>
+
+                                <label for="ngayBatDau">Ngày bắt đầu</label>
+                                <input type="date" id="ngayBatDau" name="ngayBatDau" required>
+
+                                <label for="ngayKetThuc">Ngày kết thúc</label>
+                                <input type="date" id="ngayKetThuc" name="ngayKetThuc" required>
+
+                                <button type="submit">
+                                    <i class="fa-solid fa-plus"></i>
+                                    Thêm năm học
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 8. CẬP NHẬT NĂM HỌC -->
+                    <!-- ====================================== -->
+                    <div id="year-update-content" class="year-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Cập nhật năm học</h2>
+                            <p>Chỉnh sửa thông tin năm học trong danh sách bên dưới.</p>
+
+                            <table class="subject-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Mã năm học</th>
+                                        <th>Tên năm học</th>
+                                        <th>Ngày bắt đầu</th>
+                                        <th>Ngày kết thúc</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for namHoc in dsNamHoc %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ namHoc.maNamHoc }}</td>
+                                        <td colspan="4">
+                                            <form action="{{ url_for('main.suaNamHocAdmin', maNamHoc=namHoc.maNamHoc) }}"
+                                                  method="POST">
+                                                <input type="text" name="tenNamHoc"
+                                                       value="{{ namHoc.tenNamHoc }}" required>
+
+                                                <input type="date" name="ngayBatDau"
+                                                       value="{{ namHoc.ngayBatDau.strftime('%Y-%m-%d') if namHoc.ngayBatDau else '' }}"
+                                                       required>
+
+                                                <input type="date" name="ngayKetThuc"
+                                                       value="{{ namHoc.ngayKetThuc.strftime('%Y-%m-%d') if namHoc.ngayKetThuc else '' }}"
+                                                       required>
+
+                                                <button type="submit">
+                                                    <i class="fa-solid fa-pen"></i>
+                                                    Cập nhật
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="6">Chưa có năm học nào.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 9. XÓA NĂM HỌC -->
+                    <!-- ====================================== -->
+                    <div id="year-delete-content" class="year-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Xóa năm học</h2>
+                            <p>Chọn năm học cần xóa khỏi hệ thống.</p>
+
+                            <table class="subject-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Mã năm học</th>
+                                        <th>Tên năm học</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for namHoc in dsNamHoc %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ namHoc.maNamHoc }}</td>
+                                        <td>{{ namHoc.tenNamHoc }}</td>
+                                        <td>
+                                            {% if namHocHienTai and namHoc.maNamHoc == namHocHienTai.maNamHoc %}
+                                                <button type="button" disabled>
+                                                    Năm học hiện tại
+                                                </button>
+                                            {% else %}
+                                                <form action="{{ url_for('main.xoaNamHocAdmin', maNamHoc=namHoc.maNamHoc) }}"
+                                                      method="POST"
+                                                      onsubmit="return confirm('Bạn có chắc chắn muốn xóa năm học này?')">
+                                                    <button type="submit">
+                                                        <i class="fa-solid fa-trash"></i>
+                                                        Xóa
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="4">Chưa có năm học nào.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 10. TÌM KIẾM NĂM HỌC -->
+                    <!-- ====================================== -->
+                    <div id="year-search-content" class="year-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Tìm kiếm năm học</h2>
+                            <p>Tìm năm học theo mã năm học hoặc tên năm học.</p>
+
+                            <form action="{{ url_for('main.admin') }}" method="GET">
+                                <input type="hidden" name="page" value="year-search">
+
+                                <label for="tuKhoaNamHoc">Từ khóa tìm kiếm</label>
+                                <input type="text" id="tuKhoaNamHoc" name="tuKhoaNamHoc"
+                                       placeholder="Nhập mã hoặc tên năm học"
+                                       value="{{ request.args.get('tuKhoaNamHoc', '') }}">
+
+                                <button type="submit">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    Tìm kiếm
+                                </button>
+                            </form>
+
+                            <hr>
+
+                            <h3>Kết quả tìm kiếm</h3>
+
+                            <table class="subject-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Mã năm học</th>
+                                        <th>Tên năm học</th>
+                                        <th>Ngày bắt đầu</th>
+                                        <th>Ngày kết thúc</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for namHoc in dsNamHoc %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ namHoc.maNamHoc }}</td>
+                                        <td>{{ namHoc.tenNamHoc }}</td>
+                                        <td>{{ namHoc.ngayBatDau or 'Chưa cập nhật' }}</td>
+                                        <td>{{ namHoc.ngayKetThuc or 'Chưa cập nhật' }}</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="5">Không tìm thấy năm học phù hợp.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 11. NĂM HỌC HIỆN TẠI -->
+                    <!-- ====================================== -->
+                    <div id="year-current-content" class="year-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Năm học hiện tại</h2>
+
+                            <p>
+                                Hệ thống tự động xác định năm học hiện tại
+                                dựa trên ngày bắt đầu và ngày kết thúc.
+                            </p>
+
+                            {% if namHocHienTai %}
+                                <h3>{{ namHocHienTai.tenNamHoc }}</h3>
+
+                                <p>
+                                    <strong>Mã năm học:</strong>
+                                    {{ namHocHienTai.maNamHoc }}
+                                </p>
+
+                                <p>
+                                    <strong>Ngày bắt đầu:</strong>
+                                    {{ namHocHienTai.ngayBatDau }}
+                                </p>
+
+                                <p>
+                                    <strong>Ngày kết thúc:</strong>
+                                    {{ namHocHienTai.ngayKetThuc }}
+                                </p>
+                            {% else %}
+                                <p>Hiện tại không có năm học nào đang diễn ra.</p>
+                            {% endif %}
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 12. DANH SÁCH TÀI KHOẢN -->
+                    <!-- ====================================== -->
+                    <div id="account-list-content" class="account-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Danh sách tài khoản</h2>
+                            <p>Danh sách tất cả tài khoản hiện có trong hệ thống.</p>
+
+                            <table class="subject-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Mã tài khoản</th>
+                                        <th>Họ và tên</th>
+                                        <th>Chức vụ</th>
+                                        <th>Email</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for taiKhoan in dsTaiKhoan %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ taiKhoan.maNguoiDung }}</td>
+                                        <td>{{ taiKhoan.hoTen }}</td>
+                                        <td>{{ taiKhoan.chucVu or 'Chưa cập nhật' }}</td>
+                                        <td>{{ taiKhoan.email }}</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="5">Chưa có tài khoản nào.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 13. TẠO TÀI KHOẢN GIÁO VIÊN -->
+                    <!-- ====================================== -->
+                    <div id="account-teacher-content" class="account-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Tạo tài khoản giáo viên</h2>
+                            <p>Nhập thông tin để tạo tài khoản đăng nhập dành cho giáo viên.</p>
+
+                            <form action="{{ url_for('main.themTaiKhoanGiaoVienAdmin') }}"
+                                  method="POST">
+
+                                <label for="teacherHoTen">Họ và tên</label>
+                                <input type="text" id="teacherHoTen" name="hoTen"
+                                       placeholder="Nhập họ và tên giáo viên" required>
+
+                                <label for="teacherEmail">Email</label>
+                                <input type="email" id="teacherEmail" name="email"
+                                       placeholder="Nhập email đăng nhập" required>
+
+                                <label for="teacherMatKhau">Mật khẩu</label>
+                                <input type="password" id="teacherMatKhau" name="matKhau"
+                                       placeholder="Nhập mật khẩu" required>
+
+                                <label for="monGiangDay">Môn giảng dạy</label>
+                                <input type="text" id="monGiangDay" name="monGiangDay"
+                                       placeholder="Nhập môn giảng dạy (không bắt buộc)">
+
+                                <button type="submit">
+                                    <i class="fa-solid fa-user-plus"></i>
+                                    Tạo tài khoản giáo viên
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 14. TẠO TÀI KHOẢN GIÁO VỤ -->
+                    <!-- ====================================== -->
+                    <div id="account-staff-content" class="account-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Tạo tài khoản giáo vụ</h2>
+                            <p>Nhập thông tin để tạo tài khoản đăng nhập dành cho giáo vụ.</p>
+
+                            <form action="{{ url_for('main.themTaiKhoanGiaoVuAdmin') }}"
+                                  method="POST">
+
+                                <label for="staffHoTen">Họ và tên</label>
+                                <input type="text" id="staffHoTen" name="hoTen"
+                                       placeholder="Nhập họ và tên giáo vụ" required>
+
+                                <label for="staffEmail">Email</label>
+                                <input type="email" id="staffEmail" name="email"
+                                       placeholder="Nhập email đăng nhập" required>
+
+                                <label for="staffMatKhau">Mật khẩu</label>
+                                <input type="password" id="staffMatKhau" name="matKhau"
+                                       placeholder="Nhập mật khẩu" required>
+
+                                <button type="submit">
+                                    <i class="fa-solid fa-user-plus"></i>
+                                    Tạo tài khoản giáo vụ
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 15. CẬP NHẬT TÀI KHOẢN -->
+                    <!-- ====================================== -->
+                    <div id="account-update-content" class="account-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Cập nhật tài khoản</h2>
+                            <p>Chỉnh sửa họ tên, email hoặc mật khẩu của tài khoản.</p>
+
+                            <table class="subject-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Mã tài khoản</th>
+                                        <th>Thông tin cập nhật</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for taiKhoan in dsTaiKhoan %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ taiKhoan.maNguoiDung }}</td>
+                                        <td>
+                                            <form id="update-account-{{ loop.index }}"
+                                                  action="{{ url_for('main.suaTaiKhoanAdmin', maNguoiDung=taiKhoan.maNguoiDung) }}"
+                                                  method="POST">
+
+                                                <label>Họ và tên</label>
+                                                <input type="text" name="hoTen"
+                                                       value="{{ taiKhoan.hoTen }}" required>
+
+                                                <label>Email</label>
+                                                <input type="email" name="email"
+                                                       value="{{ taiKhoan.email }}" required>
+
+                                                <label>Mật khẩu mới</label>
+                                                <input type="password" name="matKhau"
+                                                       placeholder="Để trống nếu không đổi mật khẩu">
+                                            </form>
+                                        </td>
+
+                                        <td>
+                                            <button type="submit"
+                                                    form="update-account-{{ loop.index }}">
+                                                <i class="fa-solid fa-pen"></i>
+                                                Cập nhật
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="4">Chưa có tài khoản nào.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 16. XÓA TÀI KHOẢN -->
+                    <!-- ====================================== -->
+                    <div id="account-delete-content" class="account-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Xóa tài khoản</h2>
+                            <p>Chọn tài khoản cần xóa khỏi hệ thống.</p>
+
+                            <table class="subject-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Mã tài khoản</th>
+                                        <th>Họ và tên</th>
+                                        <th>Chức vụ</th>
+                                        <th>Email</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for taiKhoan in dsTaiKhoan %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ taiKhoan.maNguoiDung }}</td>
+                                        <td>{{ taiKhoan.hoTen }}</td>
+                                        <td>{{ taiKhoan.chucVu or 'Chưa cập nhật' }}</td>
+                                        <td>{{ taiKhoan.email }}</td>
+
+                                        <td>
+                                            {% if current_user.maNguoiDung == taiKhoan.maNguoiDung %}
+                                                <button type="button" disabled>
+                                                    Tài khoản đang đăng nhập
+                                                </button>
+                                            {% else %}
+                                                <form action="{{ url_for('main.xoaTaiKhoanAdmin', maNguoiDung=taiKhoan.maNguoiDung) }}"
+                                                      method="POST"
+                                                      onsubmit="return confirm('Bạn có chắc chắn muốn xóa tài khoản này?')">
+                                                    <button type="submit">
+                                                        <i class="fa-solid fa-trash"></i>
+                                                        Xóa
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="6">Chưa có tài khoản nào.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 17. TÌM KIẾM TÀI KHOẢN -->
+                    <!-- ====================================== -->
+                    <div id="account-search-content" class="account-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Tìm kiếm tài khoản</h2>
+                            <p>Tìm tài khoản theo mã, họ tên, email hoặc chức vụ.</p>
+
+                            <form action="{{ url_for('main.timKiemTaiKhoanAdmin') }}"
+                                  method="GET">
+
+                                <label for="tuKhoaTaiKhoan">Từ khóa tìm kiếm</label>
+                                <input type="text" id="tuKhoaTaiKhoan" name="tuKhoaTaiKhoan"
+                                       placeholder="Nhập mã, họ tên, email hoặc chức vụ"
+                                       value="{{ request.args.get('tuKhoaTaiKhoan', '') }}">
+
+                                <button type="submit">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    Tìm kiếm
+                                </button>
+
+                                <a href="{{ url_for('main.admin', page='account-list') }}">
+                                    Xem tất cả tài khoản
+                                </a>
+
+                            </form>
+
+                            <hr>
+
+                            <h3>Kết quả tìm kiếm</h3>
+
+                            <table class="subject-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Mã tài khoản</th>
+                                        <th>Họ và tên</th>
+                                        <th>Chức vụ</th>
+                                        <th>Email</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for taiKhoan in dsTaiKhoan %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ taiKhoan.maNguoiDung }}</td>
+                                        <td>{{ taiKhoan.hoTen }}</td>
+                                        <td>{{ taiKhoan.chucVu or 'Chưa cập nhật' }}</td>
+                                        <td>{{ taiKhoan.email }}</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="5">Không tìm thấy tài khoản phù hợp.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 18. KHÓA / MỞ KHÓA TÀI KHOẢN -->
+                    <!-- ====================================== -->
+                    <div id="account-lock-content" class="account-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Khóa / mở khóa tài khoản</h2>
+
+                            <p>
+                                Chức năng này chưa được triển khai.
+                                Model NguoiDung hiện chưa có trường lưu trạng thái
+                                hoạt động hoặc khóa tài khoản.
+                            </p>
+
+                            <p>
+                                Cần bổ sung trường trạng thái vào cơ sở dữ liệu
+                                trước khi có thể thực hiện chức năng khóa và mở khóa.
+                            </p>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 19. CÀI ĐẶT TUỔI TỐI THIỂU -->
+                    <!-- ====================================== -->
+                    <div id="rule-min-content" class="rule-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Cài đặt tuổi tối thiểu</h2>
+                            <p>
+                                Thiết lập độ tuổi nhỏ nhất mà học sinh
+                                được phép nhập học.
+                            </p>
+
+                            <form action="{{ url_for('main.capNhatQuyDinhAdmin') }}"
+                                  method="POST">
+
+                                <input type="hidden" name="page" value="rule-min">
+
+                                <label for="tuoiToiThieu">Tuổi tối thiểu</label>
+                                <input type="number"
+                                       id="tuoiToiThieu"
+                                       name="tuoiToiThieu"
+                                       min="1"
+                                       value="{{ quyDinh.tuoiToiThieu }}"
+                                       required>
+
+                                <input type="hidden"
+                                       name="tuoiToiDa"
+                                       value="{{ quyDinh.tuoiToiDa }}">
+
+                                <input type="hidden"
+                                       name="siSoToiDa"
+                                       value="{{ quyDinh.siSoToiDa }}">
+
+                                <button type="submit">
+                                    <i class="fa-solid fa-floppy-disk"></i>
+                                    Lưu quy định
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 20. CÀI ĐẶT TUỔI TỐI ĐA -->
+                    <!-- ====================================== -->
+                    <div id="rule-max-content" class="rule-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Cài đặt tuổi tối đa</h2>
+                            <p>
+                                Thiết lập độ tuổi lớn nhất mà học sinh
+                                được phép nhập học.
+                            </p>
+
+                            <form action="{{ url_for('main.capNhatQuyDinhAdmin') }}"
+                                  method="POST">
+
+                                <input type="hidden" name="page" value="rule-max">
+
+                                <input type="hidden"
+                                       name="tuoiToiThieu"
+                                       value="{{ quyDinh.tuoiToiThieu }}">
+
+                                <label for="tuoiToiDa">Tuổi tối đa</label>
+                                <input type="number"
+                                       id="tuoiToiDa"
+                                       name="tuoiToiDa"
+                                       min="1"
+                                       value="{{ quyDinh.tuoiToiDa }}"
+                                       required>
+
+                                <input type="hidden"
+                                       name="siSoToiDa"
+                                       value="{{ quyDinh.siSoToiDa }}">
+
+                                <button type="submit">
+                                    <i class="fa-solid fa-floppy-disk"></i>
+                                    Lưu quy định
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 21. CÀI ĐẶT SĨ SỐ TỐI ĐA -->
+                    <!-- ====================================== -->
+                    <div id="rule-size-content" class="rule-page-content" style="display: none;">
+                        <div class="content-card">
+
+                            <h2>Cài đặt sĩ số tối đa của lớp</h2>
+                            <p>
+                                Thiết lập số lượng học sinh tối đa
+                                được phép trong một lớp học.
+                            </p>
+
+                            <form action="{{ url_for('main.capNhatQuyDinhAdmin') }}"
+                                  method="POST">
+
+                                <input type="hidden" name="page" value="rule-size">
+
+                                <input type="hidden"
+                                       name="tuoiToiThieu"
+                                       value="{{ quyDinh.tuoiToiThieu }}">
+
+                                <input type="hidden"
+                                       name="tuoiToiDa"
+                                       value="{{ quyDinh.tuoiToiDa }}">
+
+                                <label for="siSoToiDa">Sĩ số tối đa của lớp</label>
+                                <input type="number"
+                                       id="siSoToiDa"
+                                       name="siSoToiDa"
+                                       min="1"
+                                       value="{{ quyDinh.siSoToiDa }}"
+                                       required>
+
+                                <button type="submit">
+                                    <i class="fa-solid fa-floppy-disk"></i>
+                                    Lưu quy định
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 22. LẬP BÁO CÁO TỔNG KẾT MÔN HỌC -->
+                    <!-- ====================================== -->
+                    <div id="report-create-content"
+                         class="report-page-content"
+                         style="display: none;">
+
+                        <div class="content-card">
+
+                            <h2>Lập báo cáo tổng kết môn học</h2>
+
+                            <p>
+                                Chọn năm học và môn học để lập báo cáo
+                                tổng kết tình hình học tập của học sinh.
+                            </p>
+
+                            <form action="#" method="GET">
+
+                                <label for="reportNamHoc">Năm học</label>
+
+                                <select id="reportNamHoc"
+                                        name="maNamHoc"
+                                        required>
+
+                                    <option value="">-- Chọn năm học --</option>
+
+                                    {% for namHoc in dsNamHoc %}
+                                    <option value="{{ namHoc.maNamHoc }}">
+                                        {{ namHoc.tenNamHoc }}
+                                    </option>
+                                    {% endfor %}
+
+                                </select>
+
+                                <label for="reportMonHoc">Môn học</label>
+
+                                <select id="reportMonHoc"
+                                        name="maMonHoc"
+                                        required>
+
+                                    <option value="">-- Chọn môn học --</option>
+
+                                    {% for mon in dsMonHoc %}
+                                    <option value="{{ mon.maMonHoc }}">
+                                        {{ mon.tenMonHoc }}
+                                    </option>
+                                    {% endfor %}
+
+                                </select>
+
+                                <button type="submit" disabled>
+                                    <i class="fa-solid fa-file-circle-plus"></i>
+                                    Lập báo cáo
+                                </button>
+
+                                <p>
+                                    Chức năng lập báo cáo sẽ được kết nối
+                                    sau khi hoàn thiện phần xử lý dữ liệu.
+                                </p>
+
+                            </form>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 23. DANH SÁCH BÁO CÁO -->
+                    <!-- ====================================== -->
+                    <div id="report-list-content"
+                         class="report-page-content"
+                         style="display: none;">
+
+                        <div class="content-card">
+
+                            <h2>Danh sách báo cáo</h2>
+
+                            <p>
+                                Danh sách các báo cáo tổng kết môn học
+                                đã được lập.
+                            </p>
+
+                            <table class="subject-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Mã báo cáo</th>
+                                        <th>Năm học</th>
+                                        <th>Môn học</th>
+                                        <th>Ngày lập</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <tr>
+                                        <td colspan="6">
+                                            Chưa có dữ liệu báo cáo.
+                                            Danh sách sẽ được hiển thị sau
+                                            khi hoàn thành chức năng lập báo cáo.
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    </div>
+
+                    <!-- ====================================== -->
+                    <!-- 24. XUẤT BÁO CÁO -->
+                    <!-- ====================================== -->
+                    <div id="report-export-content"
+                         class="report-page-content"
+                         style="display: none;">
+
+                        <div class="content-card">
+
+                            <h2>Xuất báo cáo tổng kết môn học</h2>
+
+                            <p>
+                                Chọn báo cáo và định dạng file cần xuất.
+                            </p>
+
+                            <form action="#" method="GET">
+
+                                <label for="exportBaoCao">Chọn báo cáo</label>
+
+                                <select id="exportBaoCao"
+                                        name="maBaoCao"
+                                        required>
+
+                                    <option value="">
+                                        -- Chọn báo cáo cần xuất --
+                                    </option>
+
+                                </select>
+
+                                <label for="exportDinhDang">Định dạng file</label>
+
+                                <select id="exportDinhDang"
+                                        name="dinhDang"
+                                        required>
+
+                                    <option value="excel">Excel (.xlsx)</option>
+                                    <option value="pdf">PDF (.pdf)</option>
+
+                                </select>
+
+                                <button type="submit" disabled>
+                                    <i class="fa-solid fa-file-export"></i>
+                                    Xuất báo cáo
+                                </button>
+
+                                <p>
+                                    Chức năng xuất file sẽ được kết nối
+                                    sau khi hoàn thiện phần lưu trữ
+                                    và xử lý báo cáo.
+                                </p>
+
+                            </form>
+
+                        </div>
+                    </div>
+
+                    <!-- ===== CÁC CHỨC NĂNG CHƯA TRIỂN KHAI ===== -->
+                    <div id="other-page-content" class="content-card">
+
+                        <i class="fa-solid fa-folder-open"></i>
+
+                        <h2 id="section-name">
+                            Chức năng đang được chọn
+                        </h2>
+
+                        <p>
+                            Đây là khu vực giao diện dành cho chức năng này.
+                        </p>
+
+                    </div>
+
                 </div>
 
             </section>
@@ -234,8 +1385,8 @@
 
     </div>
 
+    <!-- File JavaScript xử lý menu -->
     <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
 
 </body>
-
 </html>
