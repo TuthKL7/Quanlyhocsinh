@@ -128,7 +128,7 @@
             </div>
 
             <div class="sidebar-bottom">
-                <a href="#" class="menu-item logout">
+                <a href="{{ url_for('main.logout')}}" class="menu-item logout">
                     <i class="fa-solid fa-right-from-bracket"></i>
                     <span>Đăng xuất</span>
                 </a>
@@ -142,7 +142,7 @@
             <header class="topbar">
                 <div class="topbar-left">
                     <h3>Hệ thống quản lý học sinh</h3>
-                    <p>Xin chào, Quản trị viên!</p>
+                    <p>Xin chào, Quản trị viên {{ current_user.hoTen if current_user.is_authenticated else '' }}!</p>
                 </div>
             </header>
 
@@ -161,7 +161,7 @@
                         <div class="stat-card blue">
                             <div>
                                 <p>Tổng số học sinh</p>
-                                <h2>0</h2>
+                                <h2>{{thongKe.tongHocSinh}}</h2>
                             </div>
                             <i class="fa-solid fa-user-graduate"></i>
                         </div>
@@ -169,7 +169,7 @@
                         <div class="stat-card green">
                             <div>
                                 <p>Tổng số giáo viên</p>
-                                <h2>0</h2>
+                                <h2>{{thongKe.tongGiaoVien}}</h2>
                             </div>
                             <i class="fa-solid fa-chalkboard-user"></i>
                         </div>
@@ -177,7 +177,7 @@
                         <div class="stat-card red">
                             <div>
                                 <p>Tổng số giáo vụ</p>
-                                <h2>0</h2>
+                                <h2>{{thongKe.tongGiaoVu}}</h2>
                             </div>
                             <i class="fa-solid fa-user-tie"></i>
                         </div>
@@ -185,7 +185,7 @@
                         <div class="stat-card orange">
                             <div>
                                 <p>Tổng số môn học</p>
-                                <h2>0</h2>
+                                <h2>{{thongKe.tongMonHoc}}</h2>
                             </div>
                             <i class="fa-solid fa-book-open"></i>
                         </div>
@@ -193,7 +193,7 @@
                         <div class="stat-card purple">
                             <div>
                                 <p>Tổng số tài khoản</p>
-                                <h2>0</h2>
+                                <h2>{{thongKe.tongNguoiDung}}</h2>
                             </div>
                             <i class="fa-solid fa-users"></i>
                         </div>

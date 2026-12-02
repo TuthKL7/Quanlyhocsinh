@@ -11,6 +11,7 @@ USE quan_ly_hoc_sinh_db;
 CREATE TABLE NguoiDung (
     maNguoiDung VARCHAR(20) PRIMARY KEY,
     hoTen VARCHAR(100) NOT NULL,
+    chucVu VARCHAR(100),
     email VARCHAR(100) NOT NULL UNIQUE,
     matKhau VARCHAR(255) NOT NULL
 ) ENGINE=InnoDB;
@@ -19,7 +20,6 @@ CREATE TABLE NguoiDung (
 CREATE TABLE GiaoVu (
     maGiaoVu VARCHAR(20) PRIMARY KEY,
     maNguoiDung VARCHAR(20) NOT NULL UNIQUE,
-    chucVu VARCHAR(100),
     CONSTRAINT fk_giaovu_nguoidung FOREIGN KEY (maNguoiDung)
         REFERENCES NguoiDung(maNguoiDung) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
@@ -129,37 +129,37 @@ CREATE TABLE Diem (
         REFERENCES PhanCongGiangDay(maPhanCong) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
-INSERT INTO NguoiDung (maNguoiDung, hoTen, email, matKhau) VALUES
-('ND01', 'Bùi Thanh Tùng', 'thanhtung.qt@truong.edu.vn', 'buithanhtung'),
-('ND02', 'Đỗ Khánh Ly', 'khanhly.qt@truong.edu.vn', 'dokhanhly'),
-('ND03', 'Nguyễn Minh Anh', 'minhanh.gvu@truong.edu.vn', 'nguyenminhanh'),
-('ND04', 'Trần Thu Thảo', 'thuthao.gvu@truong.edu.vn', 'tranthuthao'),
-('ND05', 'Lê Hoàng Nam', 'hoangnam.gvu@truong.edu.vn', 'lehoangnam'),
-('ND06', 'Phạm Thị Lan', 'thilan.gvu@truong.edu.vn', 'phamthilan'),
-('ND07', 'Võ Quốc Bảo', 'quocbao.gvu@truong.edu.vn', 'voquocbao'),
-('ND08', 'Đặng Ngọc Mai', 'ngocmai.gv@truong.edu.vn', 'dangngocmai'),
-('ND09', 'Hoàng Đức Huy', 'duchuy.gv@truong.edu.vn', 'hoangduchuy'),
-('ND10', 'Phan Mỹ Duyên', 'myduyen.gv@truong.edu.vn', 'phanmyduyen'),
-('ND11', 'Ngô Gia Bảo', 'giabao.gv@truong.edu.vn', 'ngogiabao'),
-('ND12', 'Dương Hải Yến', 'haiyen.gv@truong.edu.vn', 'duonghaiyen'),
-('ND13', 'Lý Quốc Việt', 'quocviet.gv@truong.edu.vn', 'lyquocviet'),
-('ND14', 'Trịnh Kim Ngân', 'kimngan.gv@truong.edu.vn', 'trinhkimngan'),
-('ND15', 'Đoàn Văn Hùng', 'vanhung.gv@truong.edu.vn', 'doanvanhung'),
-('ND16', 'Mai Thanh Hà', 'thanhha.gv@truong.edu.vn', 'maithanhha'),
-('ND17', 'Tạ Minh Tuấn', 'minhtuan.gv@truong.edu.vn', 'taminhtuan'),
-('ND18', 'Hồ Bảo Trâm', 'baotram.nd@truong.edu.vn', 'hobaotram'),
-('ND19', 'Châu Nhật Hoàng', 'nhathoang.nd@truong.edu.vn', 'chaunhathoang'),
-('ND20', 'Lưu Phương Thảo', 'phuongthao.nd@truong.edu.vn', 'luuphuongthao');
+INSERT INTO NguoiDung (maNguoiDung, hoTen,chucVu, email, matKhau) VALUES
+('ND01', 'Bùi Thanh Tùng', 'Quản trị viên', 'thanhtung.qt@truong.edu.vn', 'buithanhtung'),
+('ND02', 'Đỗ Khánh Ly','Quản trị viên', 'khanhly.qt@truong.edu.vn', 'dokhanhly'),
+('ND03', 'Nguyễn Minh Anh','Giáo vụ', 'minhanh.gvu@truong.edu.vn', 'nguyenminhanh'),
+('ND04', 'Trần Thu Thảo','Giáo vụ', 'thuthao.gvu@truong.edu.vn', 'tranthuthao'),
+('ND05', 'Lê Hoàng Nam','Giáo vụ', 'hoangnam.gvu@truong.edu.vn', 'lehoangnam'),
+('ND06', 'Phạm Thị Lan','Giáo viên', 'thilan.gvu@truong.edu.vn', 'phamthilan'),
+('ND07', 'Võ Quốc Bảo','Giáo viên', 'quocbao.gvu@truong.edu.vn', 'voquocbao'),
+('ND08', 'Đặng Ngọc Mai','Giáo viên', 'ngocmai.gv@truong.edu.vn', 'dangngocmai'),
+('ND09', 'Hoàng Đức Huy','Giáo viên', 'duchuy.gv@truong.edu.vn', 'hoangduchuy'),
+('ND10', 'Phan Mỹ Duyên','Giáo viên', 'myduyen.gv@truong.edu.vn', 'phanmyduyen'),
+('ND11', 'Ngô Gia Bảo','Giáo viên', 'giabao.gv@truong.edu.vn', 'ngogiabao'),
+('ND12', 'Dương Hải Yến','Giáo viên', 'haiyen.gv@truong.edu.vn', 'duonghaiyen'),
+('ND13', 'Lý Quốc Việt','Giáo viên', 'quocviet.gv@truong.edu.vn', 'lyquocviet'),
+('ND14', 'Trịnh Kim Ngân','Giáo viên', 'kimngan.gv@truong.edu.vn', 'trinhkimngan'),
+('ND15', 'Đoàn Văn Hùng','Giáo viên', 'vanhung.gv@truong.edu.vn', 'doanvanhung'),
+('ND16', 'Mai Thanh Hà','Giáo viên', 'thanhha.gv@truong.edu.vn', 'maithanhha'),
+('ND17', 'Tạ Minh Tuấn','Giáo viên', 'minhtuan.gv@truong.edu.vn', 'taminhtuan'),
+('ND18', 'Hồ Bảo Trâm','Giáo viên', 'baotram.nd@truong.edu.vn', 'hobaotram'),
+('ND19', 'Châu Nhật Hoàng','Giáo viên', 'nhathoang.nd@truong.edu.vn', 'chaunhathoang'),
+('ND20', 'Lưu Phương Thảo','Giáo viên', 'phuongthao.nd@truong.edu.vn', 'luuphuongthao');
 
 
 INSERT INTO QuanTriVien (maQuanTri, maNguoiDung) VALUES
 ('QT01', 'ND01');
 
 
-INSERT INTO GiaoVu (maGiaoVu, maNguoiDung, chucVu) VALUES
-('GVU01', 'ND03', 'Giáo vụ khối 10'),
-('GVU02', 'ND04', 'Giáo vụ khối 11'),
-('GVU03', 'ND05', 'Giáo vụ khối 12');
+INSERT INTO GiaoVu (maGiaoVu, maNguoiDung) VALUES
+('GVU01', 'ND03'),
+('GVU02', 'ND04'),
+('GVU03', 'ND05');
 
 INSERT INTO GiaoVien (maGiaoVien, maNguoiDung, monGiangDay) VALUES
 ('GV01', 'ND08', 'Toán học'),
@@ -339,7 +339,7 @@ INSERT INTO HocSinh (maHocSinh, maGiaoVu, maLopHoc, hoTen, ngaySinh, gioiTinh, d
 
 INSERT INTO Diem (maDiem, maHocSinh, maPhanCong, loaiDiem, giaTri, heSo, ngayNhap) VALUES
 ('D001', 'HS001', 'PC01', '15 phut', 8.5, 1.0, '2026-10-02'),
-('D002', 'HS002', 'PC02', '1 tiet', 7.5, 2.0, '2026-10-03'),
+('D002', 'HS002', 'PC02', ' 1 tiet', 7.5, 2.0, '2026-10-03'),
 ('D003', 'HS003', 'PC03', 'Thi hoc ky', 9.0, 3.0, '2026-10-04'),
 ('D004', 'HS004', 'PC04', '15 phut', 6.5, 1.0, '2026-10-05'),
 ('D005', 'HS005', 'PC05', '1 tiet', 8.0, 2.0, '2026-10-06'),

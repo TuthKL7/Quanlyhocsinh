@@ -26,7 +26,7 @@
             <!-- Tên đăng nhập -->
             <div class="input-box">
 
-                <input type="text" name="username" placeholder="Tên đăng nhập" autocomplete="username" required>
+                <input type="email" name="email" placeholder="Nhập email" autocomplete="email" required>
 
 
 
@@ -45,6 +45,24 @@
             <button type="submit" class="login-button">
                 ĐĂNG NHẬP
             </button>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% set category, message = messages[-1] %}
+            <div class="flash-messages" style="margin: 10px auto 14px; max-width: 360px; text-align: center;">
+                {% if category == 'danger' %}
+                <p class="flash-{{ category }}"
+                    style="color: #fecaca; background: rgba(220, 38, 38, 0.28); border: 1px solid rgba(248, 113, 113, 0.65); padding: 8px 12px; border-radius: 6px; font-size: 14px; margin: 0;">
+                    {{ message }}
+                </p>
+
+                <p class="flash-{{ category }}"
+                    style="color: #bfdbfe; background: rgba(37, 99, 235, 0.28); border: 1px solid rgba(96, 165, 250, 0.65); padding: 8px 12px; border-radius: 6px; font-size: 14px; margin: 0;">
+                    {{ message }}
+                </p>
+                {% endif %}
+            </div>
+            {% endif %}
+            {% endwith %}
 
         </form>
 

@@ -68,7 +68,7 @@
             </div>
 
             <div class="sidebar-bottom">
-                <a href="#" class="menu-item logout">
+                <a href="{{ url_for('main.logout')}}" class="menu-item logout">
                     <i class="fa-solid fa-right-from-bracket"></i>
                     <span>Đăng xuất</span>
                 </a>
@@ -82,7 +82,7 @@
             <header class="topbar">
                 <div class="topbar-left">
                     <h3>Hệ thống quản lý học sinh</h3>
-                    <p>Xin chào, Giáo vụ!</p>
+                    <p>Xin chào, Giáo vụ {{ current_user.hoTen if current_user.is_authenticated else '' }}!</p>
                 </div>
             </header>
 
@@ -101,7 +101,7 @@
                         <div class="stat-card blue">
                             <div>
                                 <p>Tổng số học sinh</p>
-                                <h2 id="stat-students">0</h2>
+                                <h2 id="stat-students">{{thongKe.tongHocSinh}}</h2>
                             </div>
                             <i class="fa-solid fa-user-graduate"></i>
                         </div>
@@ -109,7 +109,7 @@
                         <div class="stat-card green">
                             <div>
                                 <p>Tổng số lớp học</p>
-                                <h2 id="stat-classes">0</h2>
+                                <h2 id="stat-classes">{{thongKe.tongLopHoc}}</h2>
                             </div>
                             <i class="fa-solid fa-school"></i>
                         </div>
@@ -117,7 +117,7 @@
                         <div class="stat-card orange">
                             <div>
                                 <p>Phân công giảng dạy</p>
-                                <h2 id="stat-assignments">0</h2>
+                                <h2 id="stat-assignments">{{thongKe.tongPhanCongGiangDay}}</h2>
                             </div>
                             <i class="fa-solid fa-chalkboard-user"></i>
                         </div>
@@ -127,9 +127,9 @@
                     <div class="welcome-card">
                         <h2>Chào mừng đến với cổng thông tin Giáo vụ!</h2>
                         <p>
-                            Quy định tiếp nhận: học sinh có độ tuổi từ 15 đến 20 tuổi[cite: 5].
+                            Quy định tiếp nhận: học sinh có độ tuổi từ 15 đến 20 tuổi.
                             Quy định lớp học: 3 khối lớp (10, 11, 12), mỗi khối tối thiểu 1 lớp, sĩ số tối đa 40 học
-                            sinh[cite: 5].
+                            sinh.
                         </p>
                     </div>
 
