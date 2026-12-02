@@ -2,6 +2,21 @@
 const menuLinks = document.querySelectorAll(".sidebar-menu [data-page]");
 const pageSections = document.querySelectorAll(".page-section");
 
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get("lop") || urlParams.get("hoTen")) {
+    const searchSection = document.getElementById("btn-search-student")?.closest(".page-section");
+    if (searchSection) {
+        menuLinks.forEach(item => item.classList.remove("active"));
+        pageSections.forEach(section => section.classList.remove("active"));
+        searchSection.classList.add("active");
+
+        const matchingLink = document.querySelector(`.sidebar-menu [data-page="${searchSection.id}"]`);
+        if (matchingLink) matchingLink.classList.add("active");
+    }
+
+    window.history.replaceState(null, "", "/staff");
+}
+
 menuLinks.forEach(link => {
     link.addEventListener("click", function (event) {
         event.preventDefault();
@@ -19,19 +34,6 @@ menuLinks.forEach(link => {
         }
     });
 });
-
-const params = new URLSearchParams(window.location.search);
-const activeSectionId = params.get("tab");
-if (activeSectionId) {
-    const targetLink = document.querySelector(`.sidebar-menu [data-page="${activeSectionId}"]`);
-    const targetSection = document.getElementById(activeSectionId);
-    if (targetLink && targetSection) {
-        menuLinks.forEach(item => item.classList.remove("active"));
-        pageSections.forEach(section => section.classList.remove("active"));
-        targetLink.classList.add("active");
-        targetSection.classList.add("active");
-    }
-}
 
 function showFeedback(elementId, message, isError = false) {
     const box = document.getElementById(elementId);
@@ -84,13 +86,12 @@ document.getElementById("form-student-intake")?.addEventListener("submit", funct
     }
 });
 
-// 3. Tra cứu học sinh
+// 2. Tra cứu học sinh
 document.getElementById("btn-search-student")?.addEventListener("click", function () {
     const classVal = document.getElementById("lookup-student-class")?.value.trim() || "";
     const hoTen = document.getElementById("lookup-student-keyword")?.value.trim() || "";
 
     const params = new URLSearchParams();
-    params.set("tab", "student-lookup"); // đổi đúng id section Tra cứu nếu khác
     if (classVal) params.set("lop", classVal);
     if (hoTen) params.set("hoTen", hoTen);
 
@@ -103,17 +104,11 @@ document.getElementById("btn-clear-search-student")?.addEventListener("click", f
     if (classSelect) classSelect.value = "";
     if (keywordInput) keywordInput.value = "";
 
-    window.location.href = "/staff?tab=student-lookup"; // đổi đúng id section Tra cứu nếu khác
+    window.location.href = "/staff"; // đổi đúng id section Tra cứu nếu khác
 });
 
-document.getElementById("btn-clear-search-student")?.addEventListener("click", function () {
-    document.getElementById("lookup-student-class").value = "";
-    document.getElementById("lookup-student-keyword").value = "";
-    const feedback = document.getElementById("lookup-student-feedback");
-    if (feedback) feedback.style.display = "none";
-});
 
-// 4. Phân công giảng dạy
+// 3. Phân công giảng dạy
 document.getElementById("form-teaching-assignment")?.addEventListener("submit", function (event) {
     event.preventDefault();
 
@@ -129,7 +124,7 @@ document.getElementById("form-teaching-assignment")?.addEventListener("submit", 
     showFeedback("assignment-feedback", `Đã lưu phân công: ${teacherVal} - ${subjectVal} - Lớp ${classVal}.`, false);
 });
 
-// 5. Tạo lớp học (quy định 3 khối 10, 11, 12; tối đa 40 học sinh/lớp)
+// 4. Tạo lớp học (quy định 3 khối 10, 11, 12; tối đa 40 học sinh/lớp)
 document.getElementById("form-create-class")?.addEventListener("submit", function (event) {
     const gradeVal = document.getElementById("class-grade").value;
     const className = document.getElementById("class-name").value.trim();

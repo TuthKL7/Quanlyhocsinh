@@ -40,11 +40,6 @@
                     <span>Tiếp nhận học sinh</span>
                 </a>
 
-                <a href="#" class="menu-item" data-page="class-list">
-                    <i class="fa-solid fa-list-check"></i>
-                    <span>Lập danh sách lớp</span>
-                </a>
-
                 <a href="#" class="menu-item" data-page="student-lookup">
                     <i class="fa-solid fa-magnifying-glass"></i>
                     <span>Tra cứu học sinh</span>
@@ -214,64 +209,8 @@
 
                 </div>
 
-                <!-- 3. LẬP DANH SÁCH LỚP & ĐIỀU CHỈNH LỚP -->
-                <div class="page-section" id="class-list">
 
-                    <div class="page-title">
-                        <h1>Lập danh sách lớp</h1>
-                        <p>Lập danh sách lớp (tối đa 40 học sinh/lớp) và điều chỉnh lớp cho học sinh khi cần thiết.</p>
-                    </div>
-
-                    <div class="filter-bar">
-                        <div class="filter-group">
-                            <label for="class-list-select">Chọn lớp</label>
-                            <select id="class-list-select">
-                                <option value="">-- Chọn lớp học --</option>
-                            </select>
-                        </div>
-
-                        <div class="filter-actions">
-                            <button type="button" class="btn btn-primary" id="btn-build-class-list">
-                                <i class="fa-solid fa-list"></i> Lập danh sách lớp
-                            </button>
-                        </div>
-                    </div>
-
-                    <div id="class-list-feedback" class="feedback-msg" style="display: none;"></div>
-
-                    <div class="table-card report-form-card">
-                        <div class="report-form-header">
-                            <h2>DANH SÁCH LỚP</h2>
-                            <div class="report-meta-row">
-                                <span id="report-class-name">Lớp: </span>
-                                <span id="report-class-size">Sĩ số: 0 / 40</span>
-                            </div>
-                        </div>
-
-                        <div class="table-responsive">
-                            <table class="data-table report-table" id="class-list-table">
-                                <thead>
-                                    <tr>
-                                        <th>STT</th>
-                                        <th>Họ tên</th>
-                                        <th>Giới tính</th>
-                                        <th>Năm sinh</th>
-                                        <th>Địa chỉ</th>
-                                        <th>Điều chỉnh lớp</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="class-list-tbody">
-                                    <tr>
-                                        <td colspan="6" class="empty-cell">Chưa có dữ liệu.</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- 4. TRA CỨU HỌC SINH -->
+                <!-- 3. TRA CỨU HỌC SINH -->
                 <div class="page-section" id="student-lookup">
 
                     <div class="page-title">
@@ -353,7 +292,7 @@
 
                 </div>
 
-                <!-- 5. PHÂN CÔNG GIẢNG DẠY -->
+                <!-- 4. PHÂN CÔNG GIẢNG DẠY -->
                 <div class="page-section" id="teaching-assignment">
 
                     <div class="page-title">
@@ -419,7 +358,7 @@
 
                 </div>
 
-                <!-- 6. TẠO LỚP HỌC -->
+                <!-- 5. TẠO LỚP HỌC -->
                 <div class="page-section" id="create-class">
 
                     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -507,7 +446,7 @@
                     </div>
                 </div>
 
-                <!-- 7. THÔNG TIN TÀI KHOẢN (TRỐNG) -->
+                <!-- 6. THÔNG TIN TÀI KHOẢN (TRỐNG) -->
                 <div class="page-section" id="account-info"></div>
 
             </section>
