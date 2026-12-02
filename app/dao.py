@@ -353,3 +353,14 @@ def taoLopHocMoi(khoi: int, ten_lop: str, si_so_toi_da: int):
     db.session.commit()
     return True, f"Đã tạo lớp '{ten_lop_chuan}' cho năm học {ma_nam_hoc} thành công."
 
+#Tìm kiếm
+def traCuuHocSinh(ma_lop_hoc: str = "", ho_ten: str = ""):
+    query = HocSinh.query.outerjoin(LopHoc, HocSinh.maLopHoc == LopHoc.maLopHoc)
+
+    if ma_lop_hoc and ma_lop_hoc.strip():
+        query = query.filter(HocSinh.maLopHoc == ma_lop_hoc.strip())
+
+    if ho_ten and ho_ten.strip():
+        query = query.filter(HocSinh.hoTen.ilike(f"%{ho_ten.strip()}%"))
+
+    return query.order_by(HocSinh.maHocSinh.asc()).all()

@@ -84,38 +84,26 @@ document.getElementById("form-student-intake")?.addEventListener("submit", funct
     }
 });
 
-// 2. Lập danh sách lớp & cập nhật nhãn Lớp / Sĩ số
-document.getElementById("btn-build-class-list")?.addEventListener("click", function () {
-    const selectedClass = document.getElementById("class-list-select").value;
-    const classNameEl = document.getElementById("report-class-name");
-
-    if (classNameEl) {
-        classNameEl.textContent = `Lớp: ${selectedClass || ""}`;
-    }
-
-    showFeedback(
-        "class-list-feedback",
-        selectedClass
-            ? `Đã lập danh sách lớp ${selectedClass} (tối đa 40 học sinh).`
-            : "Vui lòng chọn lớp học để lập danh sách.",
-        !selectedClass
-    );
-});
-
 // 3. Tra cứu học sinh
 document.getElementById("btn-search-student")?.addEventListener("click", function () {
-    const classVal = document.getElementById("lookup-student-class").value;
-    const keyword = document.getElementById("lookup-student-keyword").value.trim();
+    const classVal = document.getElementById("lookup-student-class")?.value.trim() || "";
+    const hoTen = document.getElementById("lookup-student-keyword")?.value.trim() || "";
 
-    const parts = [];
-    if (classVal) parts.push(`lớp ${classVal}`);
-    if (keyword) parts.push(`từ khóa "${keyword}"`);
+    const params = new URLSearchParams();
+    params.set("tab", "student-lookup"); // đổi đúng id section Tra cứu nếu khác
+    if (classVal) params.set("lop", classVal);
+    if (hoTen) params.set("hoTen", hoTen);
 
-    showFeedback(
-        "lookup-student-feedback",
-        parts.length ? `Đang tra cứu học sinh theo ${parts.join(", ")}.` : "Đang hiển thị danh sách học sinh.",
-        false
-    );
+    window.location.href = `/staff?${params.toString()}`;
+});
+
+document.getElementById("btn-clear-search-student")?.addEventListener("click", function () {
+    const classSelect = document.getElementById("lookup-student-class");
+    const keywordInput = document.getElementById("lookup-student-keyword");
+    if (classSelect) classSelect.value = "";
+    if (keywordInput) keywordInput.value = "";
+
+    window.location.href = "/staff?tab=student-lookup"; // đổi đúng id section Tra cứu nếu khác
 });
 
 document.getElementById("btn-clear-search-student")?.addEventListener("click", function () {

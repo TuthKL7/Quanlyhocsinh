@@ -284,11 +284,16 @@
                             <label for="lookup-student-class">Lớp học</label>
                             <select id="lookup-student-class">
                                 <option value="">-- Tất cả lớp học --</option>
+                                {% for lop in dsLop %}
+                                <option value="{{ lop.maLopHoc }}" {% if lopLoc==lop.maLopHoc %}selected{% endif %}>
+                                    {{ lop.tenLop }}
+                                </option>
+                                {% endfor %}
                             </select>
                         </div>
 
                         <div class="filter-group">
-                            <label for="lookup-student-keyword">Họ tên / Địa chỉ</label>
+                            <label for="lookup-student-keyword">Họ tên</label>
                             <input type="text" id="lookup-student-keyword" placeholder="Nhập từ khóa tìm kiếm...">
                         </div>
 
@@ -323,9 +328,24 @@
                                     </tr>
                                 </thead>
                                 <tbody id="student-lookup-tbody">
+                                    {% if dsHocSinh %}
+                                    {% for hs in dsHocSinh %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ hs.hoTen }}</td>
+                                        <td>{{ hs.gioiTinh or "" }}</td>
+                                        <td>{{ hs.ngaySinh or "" }}</td>
+                                        <td>{{ hs.soDienThoai or "" }}</td>
+                                        <td>{{ hs.email or "" }}</td>
+                                        <td>{{ hs.diaChi or "" }}</td>
+                                        <td>{{ hs.lopHoc.tenLop if hs.lopHoc else "Chưa xếp lớp" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% else %}
                                     <tr>
                                         <td colspan="8" class="empty-cell">Chưa có dữ liệu.</td>
                                     </tr>
+                                    {% endif %}
                                 </tbody>
                             </table>
                         </div>

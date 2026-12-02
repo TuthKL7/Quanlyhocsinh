@@ -1,5 +1,5 @@
 from flask import flash, Blueprint, render_template, request, redirect, url_for
-from app.dao import layDanhSachLop, layQuyDinh, taoLopHocMoi, themHocSinh,layDanhSachLop,layQuyDinh,layTongQuanGiaoVu, layTongQuanAdmin, layTongQuanGiaoVien, xacThucDangNhap, layRouteTheoVaiTro
+from app.dao import layDanhSachLop, layQuyDinh, taoLopHocMoi, traCuuHocSinh, themHocSinh,layDanhSachLop,layQuyDinh,layTongQuanGiaoVu, layTongQuanAdmin, layTongQuanGiaoVien, xacThucDangNhap, layRouteTheoVaiTro
 from flask_login import current_user, login_required, login_user, logout_user
 
 
@@ -98,5 +98,7 @@ def staff():
     thongKe=layTongQuanGiaoVu()
     quyDinh = layQuyDinh()
     dsLop = layDanhSachLop()
-
-    return render_template("staff.html", thongKe=thongKe, quyDinh=quyDinh, dsLop=dsLop, dsLopNamHocHienTai=dsLop)
+    lop_loc = request.args.get("lop", "").strip()
+    ho_ten_loc = request.args.get("hoTen", "").strip()
+    dsHocSinh = traCuuHocSinh(lop_loc, ho_ten_loc)
+    return render_template("staff.html", thongKe=thongKe, quyDinh=quyDinh, dsLop=dsLop, dsLopNamHocHienTai=dsLop,lopLoc =lop_loc,hoTenLoc=ho_ten_loc,dsHocSinh=dsHocSinh)
