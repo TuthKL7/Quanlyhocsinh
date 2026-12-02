@@ -143,7 +143,8 @@
                         <p>Quy định: học sinh tiếp nhận có độ tuổi từ 15 đến 20 tuổi.</p>
                     </div>
 
-                    <form class="form-card" id="form-student-intake">
+                    <form class="form-card" id="form-student-intake" method="POST">
+                        <input type="hidden" name="form_type" value="student_intake">
                         <div class="form-header-banner">
                             <h2>HỒ SƠ HỌC SINH</h2>
                         </div>
@@ -151,12 +152,13 @@
                         <div class="form-grid">
                             <div class="form-group">
                                 <label for="intake-fullname">Họ tên</label>
-                                <input type="text" id="intake-fullname" placeholder="Nhập họ tên học sinh...">
+                                <input type="text" id="intake-fullname" name="hoTen"
+                                    placeholder="Nhập họ tên học sinh..." required>
                             </div>
 
                             <div class="form-group">
                                 <label for="intake-gender">Giới tính</label>
-                                <select id="intake-gender">
+                                <select id="intake-gender" name="gioiTinh" required>
                                     <option value="">-- Chọn giới tính --</option>
                                     <option value="Nam">Nam</option>
                                     <option value="Nữ">Nữ</option>
@@ -165,28 +167,35 @@
 
                             <div class="form-group">
                                 <label for="intake-dob">Ngày sinh</label>
-                                <input type="date" id="intake-dob">
+                                <input type="date" id="intake-dob" name="ngaySinh" required>
                             </div>
 
                             <div class="form-group">
                                 <label for="intake-address">Địa chỉ</label>
-                                <input type="text" id="intake-address" placeholder="Nhập địa chỉ...">
+                                <input type="text" id="intake-address" name="diaChi" placeholder="Nhập địa chỉ...">
                             </div>
 
                             <div class="form-group">
                                 <label for="intake-phone">Số điện thoại</label>
-                                <input type="tel" id="intake-phone" placeholder="Nhập số điện thoại...">
+                                <input type="tel" id="intake-phone" name="soDienThoai"
+                                    placeholder="Nhập số điện thoại...">
                             </div>
 
                             <div class="form-group">
                                 <label for="intake-email">Email</label>
-                                <input type="email" id="intake-email" placeholder="Nhập email...">
+                                <input type="email" id="intake-email" name="email" placeholder="Nhập email...">
                             </div>
 
                             <div class="form-group">
                                 <label for="intake-class">Lớp xếp vào (tùy chọn)</label>
-                                <select id="intake-class">
+                                <select id="intake-class" name="maLopHoc">
                                     <option value="">-- Chọn lớp --</option>
+                                    {% for lop in dsLopNamHocHienTai %}
+                                    <option value="{{ lop.maLopHoc }}">
+                                        {{ lop.tenLop }} (Khối {{ lop.khoi }} - Sĩ số: {{ lop.siSoLop or 0 }}/{{
+                                        lop.siSoToiDa or 40 }})
+                                    </option>
+                                    {% endfor %}
                                 </select>
                             </div>
                         </div>
@@ -393,16 +402,26 @@
                 <!-- 6. TẠO LỚP HỌC -->
                 <div class="page-section" id="create-class">
 
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                    <div class="flash-container">
+                        {% for category, message in messages %}
+                        <div class="feedback-msg flash-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    {% endwith %}
                     <div class="page-title">
                         <h1>Tạo lớp học</h1>
                         <p>Quy định: 3 khối lớp (10, 11, 12), mỗi khối tối thiểu 1 lớp, tối đa 40 học sinh/lớp.</p>
                     </div>
 
-                    <form class="form-card" id="form-create-class">
+                    <form class="form-card" id="form-create-class" method="POST">
+                        <input type="hidden" name="form_type" value="create_class">
                         <div class="form-grid">
                             <div class="form-group">
                                 <label for="class-grade">Khối lớp</label>
-                                <select id="class-grade">
+                                <select id="class-grade" name="khoi" required>
                                     <option value="">-- Chọn khối --</option>
                                     <option value="10">Khối 10</option>
                                     <option value="11">Khối 11</option>
@@ -412,12 +431,12 @@
 
                             <div class="form-group">
                                 <label for="class-name">Tên lớp</label>
-                                <input type="text" id="class-name" placeholder="Ví dụ: 10A1...">
+                                <input type="text" id="class-name" name="tenLop" placeholder="Ví dụ: 10A1..." required>
                             </div>
 
                             <div class="form-group">
                                 <label for="class-max-size">Sĩ số tối đa</label>
-                                <input type="number" id="class-max-size" min="1" max="40" value="40">
+                                <input type="number" id="class-max-size" name="siSoToiDa" min="1" max="40" value="40">
                             </div>
                         </div>
 
@@ -448,7 +467,6 @@
                                     </tr>
                                 </thead>
                                 <tbody id="class-list-overview-tbody">
-                                <tbody id="class-list-overview-tbody">
                                     {% if dsLop %}
                                     {% for lop in dsLop %}
                                     <tr>
@@ -464,11 +482,9 @@
                                     </tr>
                                     {% endif %}
                                 </tbody>
-                                </tbody>
                             </table>
                         </div>
                     </div>
-
                 </div>
 
                 <!-- 7. THÔNG TIN TÀI KHOẢN (TRỐNG) -->

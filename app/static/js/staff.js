@@ -20,6 +20,19 @@ menuLinks.forEach(link => {
     });
 });
 
+const params = new URLSearchParams(window.location.search);
+const activeSectionId = params.get("tab");
+if (activeSectionId) {
+    const targetLink = document.querySelector(`.sidebar-menu [data-page="${activeSectionId}"]`);
+    const targetSection = document.getElementById(activeSectionId);
+    if (targetLink && targetSection) {
+        menuLinks.forEach(item => item.classList.remove("active"));
+        pageSections.forEach(section => section.classList.remove("active"));
+        targetLink.classList.add("active");
+        targetSection.classList.add("active");
+    }
+}
+
 function showFeedback(elementId, message, isError = false) {
     const box = document.getElementById(elementId);
     if (!box) return;
@@ -47,8 +60,6 @@ function calculateAge(dobString) {
 
 // 1. Tiếp nhận học sinh (kiểm tra tuổi từ 15 đến 20)
 document.getElementById("form-student-intake")?.addEventListener("submit", function (event) {
-    event.preventDefault();
-
     const fullname = document.getElementById("intake-fullname").value.trim();
     const gender = document.getElementById("intake-gender").value;
     const dob = document.getElementById("intake-dob").value;
@@ -57,21 +68,20 @@ document.getElementById("form-student-intake")?.addEventListener("submit", funct
     const email = document.getElementById("intake-email").value.trim();
 
     if (!fullname || !gender || !dob || !address || !phone || !email) {
+        event.preventDefault();
         showFeedback("intake-feedback", "Vui lòng nhập đầy đủ thông tin Hồ sơ học sinh.", true);
         return;
     }
 
     const age = calculateAge(dob);
     if (age === null || age < 15 || age > 20) {
+        event.preventDefault();
         showFeedback(
             "intake-feedback",
             "Quy định: học sinh tiếp nhận phải có độ tuổi từ 15 đến 20 tuổi.",
             true
         );
-        return;
     }
-
-    showFeedback("intake-feedback", `Đã tiếp nhận hồ sơ học sinh: ${fullname} (${age} tuổi).`, false);
 });
 
 // 2. Lập danh sách lớp & cập nhật nhãn Lớp / Sĩ số
@@ -133,21 +143,18 @@ document.getElementById("form-teaching-assignment")?.addEventListener("submit", 
 
 // 5. Tạo lớp học (quy định 3 khối 10, 11, 12; tối đa 40 học sinh/lớp)
 document.getElementById("form-create-class")?.addEventListener("submit", function (event) {
-    event.preventDefault();
-
     const gradeVal = document.getElementById("class-grade").value;
     const className = document.getElementById("class-name").value.trim();
     const maxSize = parseInt(document.getElementById("class-max-size").value, 10);
 
     if (!gradeVal || !className) {
+        event.preventDefault();
         showFeedback("create-class-feedback", "Vui lòng chọn Khối lớp (10, 11, 12) và nhập Tên lớp.", true);
         return;
     }
 
     if (!Number.isFinite(maxSize) || maxSize < 1 || maxSize > 40) {
+        event.preventDefault();
         showFeedback("create-class-feedback", "Quy định: sĩ số tối đa của mỗi lớp không quá 40 học sinh.", true);
-        return;
     }
-
-    showFeedback("create-class-feedback", `Đã tạo lớp ${className} (Khối ${gradeVal}, sĩ số tối đa ${maxSize}).`, false);
 });

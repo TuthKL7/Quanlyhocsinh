@@ -1,5 +1,5 @@
 from flask import flash, Blueprint, render_template, request, redirect, url_for
-from app.dao import layDanhSachLop, layQuyDinh, themHocSinh,layDanhSachLop,layQuyDinh,layTongQuanGiaoVu, layTongQuanAdmin, layTongQuanGiaoVien, xacThucDangNhap, layRouteTheoVaiTro
+from app.dao import layDanhSachLop, layQuyDinh, taoLopHocMoi, themHocSinh,layDanhSachLop,layQuyDinh,layTongQuanGiaoVu, layTongQuanAdmin, layTongQuanGiaoVien, xacThucDangNhap, layRouteTheoVaiTro
 from flask_login import current_user, login_required, login_user, logout_user
 
 
@@ -78,26 +78,25 @@ def staff():
         if not maGiaoVu:
             flash("Tài khoản này không thuộc quyền Giáo vụ.", "danger")
             return redirect(url_for("main.login"))
+    if request.method == "POST":
+        form_type = (request.form.get("form_type") or "").strip()
+
+        if form_type == "create_class":
+            khoi = request.form.get("khoi", type=int)
+            ten_lop = request.form.get("tenLop", "")
+            si_so_toi_da = request.form.get("siSoToiDa", type=int, default=40)
+
+            ok, msg = taoLopHocMoi(khoi, ten_lop, si_so_toi_da)
+            flash(msg, "success" if ok else "danger")
+            return redirect(url_for("main.staff", tab="create_class"))
+
+        if form_type == "student_intake":
+            ok, msg, _ = themHocSinh(request.form, maGiaoVu=maGiaoVu)
+            flash(msg, "success" if ok else "danger")
+            return redirect(url_for("main.staff", tab="student_intake"))
+        
     thongKe=layTongQuanGiaoVu()
     quyDinh = layQuyDinh()
     dsLop = layDanhSachLop()
 
-    if request.method == "POST":
-        ok, msg, _ = themHocSinh(request.form)
-        flash(msg, "success" if ok else "danger")
-        return redirect(url_for("main.staff"))
-    return render_template("staff.html", thongKe=thongKe, quyDinh=quyDinh, dsLop=dsLop)
-
-@main.route("/staff", methods=["GET", "POST"])
-def create_class():
-    if request.method == "POST":
-        khoi = request.form.get("khoi", type=int)
-        ten_lop = request.form.get("tenLop", "")
-        si_so_toi_da = request.form.get("siSoToiDa", type=int, default=40)
-
-        ok, msg = taoLopHocMoi(khoi, ten_lop, si_so_toi_da)
-        flash(msg, "success" if ok else "danger")
-        return redirect(url_for("main.create_class", tab="create-class"))
-
-    ds_lop = layDanhSachLopHienThi()
-    return render_template("staff.html", dsLop=ds_lop,)
+    return render_template("staff.html", thongKe=thongKe, quyDinh=quyDinh, dsLop=dsLop, dsLopNamHocHienTai=dsLop)

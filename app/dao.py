@@ -2,7 +2,7 @@ from app import db
 from app.models import HocSinh, LopHoc, GiaoVien, GiaoVu, MonHoc, QuyDinh, NamHoc, PhanCongGiangDay, NguoiDung
 from sqlalchemy import func
 from datetime import date
-import uuid, re
+import re
 from werkzeug.security import check_password_hash, generate_password_hash
 
 
@@ -147,6 +147,17 @@ def layQuyDinh():
         "siSoToiDa": 40,
         "siSoToiThieuMoiKhoi": 1
     }
+
+def chuanHoaGioiTinh(gioiTinhRaw):
+    if gioiTinhRaw is None:
+        return None
+    val = str(gioiTinhRaw).strip().lower()
+    if val in ("1", "nam", "male", "m"):
+        return 1
+    if val in ("0", "nữ", "nu", "female", "f"):
+        return 0
+    return None
+
 def tinhTuoi(ngaySinh: date, moc: date):
     return moc.year -ngaySinh.year- ((ngaySinh.month, ngaySinh.day)>(moc.month,moc.day))
 
@@ -189,7 +200,7 @@ def kiemTraThongTinHocSinh(formData: dict, quyDinh: dict):
   if not tuoiOk:
     return False, tuoiMsg, None
 
-  gioiTinh = int(gioiTinhRaw) if gioiTinhRaw in ("0", "1") else None
+  gioiTinh = chuanHoaGioiTinh(gioiTinhRaw)
 
   return (
       True,
@@ -207,16 +218,25 @@ def kiemTraThongTinHocSinh(formData: dict, quyDinh: dict):
 
 
 def sinhMaHocSinh():
-  soLuong = db.session.query(func.count(HocSinh.maHocSinh)).scalar() or 0
-  maHS = f"HS{soLuong + 1:04d}"
-  while HocSinh.query.filter_by(maHocSinh=maHS).first():
-    maHS = f"HS{uuid.uuid4().hex[:6].upper()}"
-  return maHS
+    ds_ma = HocSinh.query.with_entities(HocSinh.maHocSinh).all()
+    max_so = 0
 
+    for (ma,) in ds_ma:
+        if not ma:
+            continue
+        match = re.fullmatch(r"HS(\d+)", ma.strip(), re.IGNORECASE)
+        if match:
+            max_so = max(max_so, int(match.group(1)))
 
-def layDanhSachLop():
-  return LopHoc.query.order_by(LopHoc.khoi.asc(), LopHoc.tenLop.asc()).all()
+    return f"HS{max_so + 1:03d}"
 
+def layDanhSachLop(chiNamHocHienTai: bool = True):
+    query = LopHoc.query
+    if chiNamHocHienTai:
+        ma_nh_hien_tai = layMaNamHocHienTai()
+        if ma_nh_hien_tai:
+            query = query.filter(LopHoc.maNamHoc == ma_nh_hien_tai)
+    return query.order_by(LopHoc.khoi.asc(), LopHoc.tenLop.asc()).all()
 
 def themHocSinh(formData: dict, maGiaoVu: str = None):
   """
@@ -227,11 +247,16 @@ def themHocSinh(formData: dict, maGiaoVu: str = None):
   if not hopLe:
     return False, thongBao, None
 
+  ma_nh_du_kien = layMaNamHocHienTai()
   lopObj = None
+
   if data["maLopHoc"]:
     lopObj = LopHoc.query.filter_by(maLopHoc=data["maLopHoc"]).first()
     if not lopObj:
       return False, "Lớp được chọn không tồn tại.", None
+
+    if ma_nh_du_kien and lopObj.maNamHoc != ma_nh_du_kien:
+      return False, "Chỉ được xếp học sinh vào lớp thuộc năm học hiện tại.", None
 
     siSoHienTai = HocSinh.query.filter_by(maLopHoc=lopObj.maLopHoc).count()
     siSoToiDa = (
