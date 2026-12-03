@@ -1,9 +1,22 @@
-from app import db
-from app.models import HocSinh, LopHoc, GiaoVien, GiaoVu, MonHoc, QuyDinh, NamHoc, PhanCongGiangDay, NguoiDung, Diem
-from sqlalchemy import func
-from datetime import date
+import json
 import uuid
-from werkzeug.security import check_password_hash, generate_password_hash
+
+from datetime import date
+
+from app import db
+from app.models import (
+    HocSinh, LopHoc, GiaoVien, GiaoVu,
+    QuanTriVien, MonHoc, QuyDinh, NamHoc,
+    PhanCongGiangDay, NguoiDung, Diem,
+    BaoCaoTongKetMonHoc
+)
+
+from sqlalchemy import func
+
+from werkzeug.security import (
+    check_password_hash,
+    generate_password_hash
+)
 
 #ĐĂNG NHẬP
 def xacThucDangNhap(email: str, matKhau: str):
@@ -87,21 +100,96 @@ def layTongQuanGiaoVu():
   }
 
 
+
 def layQuyDinh():
-    qd = QuyDinh.query.order_by(QuyDinh.maQuyDinh.desc()).first()
+    qd = QuyDinh.query.order_by(
+        QuyDinh.maQuyDinh.desc()
+    ).first()
+
     if qd:
-        return{
+        return {
             "tuoiToiThieu": qd.tuoiToiThieu,
             "tuoiToiDa": qd.tuoiToiDa,
             "siSoToiDa": qd.siSoToiDa,
-            "soLopToiThieuMoiKhoi":qd.soLopToiThieuMoiKhoi
+            "diemQuaMon": qd.diemQuaMon,
+            "soLopToiThieuMoiKhoi": qd.soLopToiThieuMoiKhoi
         }
+
     return {
         "tuoiToiThieu": 15,
         "tuoiToiDa": 20,
         "siSoToiDa": 40,
-        "siSoToiThieuMoiKhoi": 1
+        "diemQuaMon": 5.0,
+        "soLopToiThieuMoiKhoi": 1
     }
+
+# ==============================
+# CẬP NHẬT QUY ĐỊNH
+# ==============================
+
+def capNhatQuyDinh(
+    tuoiToiThieu,
+    tuoiToiDa,
+    siSoToiDa,
+    diemQuaMon,
+    soLopToiThieuMoiKhoi,
+    maQuanTri=None
+):
+    try:
+        tuoiToiThieu = int(tuoiToiThieu)
+        tuoiToiDa = int(tuoiToiDa)
+        siSoToiDa = int(siSoToiDa)
+        diemQuaMon = float(diemQuaMon)
+        soLopToiThieuMoiKhoi = int(soLopToiThieuMoiKhoi)
+
+        if tuoiToiThieu < 0 or tuoiToiDa < tuoiToiThieu:
+            return False, "Khoảng tuổi không hợp lệ."
+
+        if siSoToiDa <= 0 or soLopToiThieuMoiKhoi <= 0:
+            return False, "Sĩ số và số lớp tối thiểu phải lớn hơn 0."
+
+        if not 0 <= diemQuaMon <= 10:
+            return False, "Điểm qua môn phải nằm trong khoảng 0 đến 10."
+
+        quyDinh = QuyDinh.query.order_by(
+            QuyDinh.maQuyDinh.desc()
+        ).first()
+
+        if not quyDinh:
+            maQuyDinh = f"QD{uuid.uuid4().hex[:6].upper()}"
+
+            quyDinh = QuyDinh(
+                maQuyDinh=maQuyDinh,
+                maQuanTri=maQuanTri,
+                tuoiToiThieu=tuoiToiThieu,
+                tuoiToiDa=tuoiToiDa,
+                siSoToiDa=siSoToiDa,
+                diemQuaMon=diemQuaMon,
+                soLopToiThieuMoiKhoi=soLopToiThieuMoiKhoi
+            )
+
+            db.session.add(quyDinh)
+        else:
+            quyDinh.tuoiToiThieu = tuoiToiThieu
+            quyDinh.tuoiToiDa = tuoiToiDa
+            quyDinh.siSoToiDa = siSoToiDa
+            quyDinh.diemQuaMon = diemQuaMon
+            quyDinh.soLopToiThieuMoiKhoi = soLopToiThieuMoiKhoi
+
+            if maQuanTri:
+                quyDinh.maQuanTri = maQuanTri
+
+        db.session.commit()
+        return True, "Cập nhật quy định thành công."
+
+    except (TypeError, ValueError):
+        db.session.rollback()
+        return False, "Dữ liệu quy định không hợp lệ."
+
+    except Exception as e:
+        db.session.rollback()
+        return False, f"Lỗi cập nhật quy định: {str(e)}"
+
 def tinhTuoi(ngaySinh: date, moc: date):
     return moc.year -ngaySinh.year- ((ngaySinh.month, ngaySinh.day)>(moc.month,moc.day))
 
@@ -171,6 +259,416 @@ def sinhMaHocSinh():
 
 def layDanhSachLop():
   return LopHoc.query.order_by(LopHoc.khoi.asc(), LopHoc.tenLop.asc()).all()
+
+# ==============================
+# QUẢN LÝ MÔN HỌC
+# ==============================
+
+# Lấy danh sách môn học
+def layDanhSachMonHoc():
+    return MonHoc.query.order_by(
+        MonHoc.tenMonHoc.asc()
+    ).all()
+
+
+# Tìm kiếm môn học theo mã hoặc tên
+def timKiemMonHoc(tuKhoa):
+    tuKhoa = (tuKhoa or "").strip()
+
+    return MonHoc.query.filter(
+        db.or_(
+            MonHoc.maMonHoc.ilike(f"%{tuKhoa}%"),
+            MonHoc.tenMonHoc.ilike(f"%{tuKhoa}%")
+        )
+    ).order_by(MonHoc.tenMonHoc.asc()).all()
+
+
+# Thêm môn học
+def themMonHoc(maMonHoc, tenMonHoc):
+    maMonHoc = (maMonHoc or "").strip()
+    tenMonHoc = (tenMonHoc or "").strip()
+
+    if not maMonHoc or not tenMonHoc:
+        return False, "Vui lòng nhập đầy đủ mã và tên môn học."
+
+    if MonHoc.query.filter_by(maMonHoc=maMonHoc).first():
+        return False, "Mã môn học đã tồn tại."
+
+    try:
+        monHoc = MonHoc(
+            maMonHoc=maMonHoc,
+            tenMonHoc=tenMonHoc
+        )
+
+        db.session.add(monHoc)
+        db.session.commit()
+
+        return True, "Thêm môn học thành công."
+
+    except Exception as e:
+        db.session.rollback()
+        return False, f"Lỗi khi thêm môn học: {str(e)}"
+
+
+# Cập nhật môn học
+def capNhatMonHoc(maMonHoc, tenMonHoc):
+    maMonHoc = (maMonHoc or "").strip()
+    tenMonHoc = (tenMonHoc or "").strip()
+
+    if not maMonHoc or not tenMonHoc:
+        return False, "Vui lòng nhập đầy đủ thông tin."
+
+    monHoc = MonHoc.query.filter_by(
+        maMonHoc=maMonHoc
+    ).first()
+
+    if not monHoc:
+        return False, "Không tìm thấy môn học."
+
+    try:
+        monHoc.tenMonHoc = tenMonHoc
+        db.session.commit()
+
+        return True, "Cập nhật môn học thành công."
+
+    except Exception as e:
+        db.session.rollback()
+        return False, f"Lỗi khi cập nhật môn học: {str(e)}"
+
+
+# Xóa môn học
+def xoaMonHoc(maMonHoc):
+    monHoc = MonHoc.query.filter_by(
+        maMonHoc=maMonHoc
+    ).first()
+
+    if not monHoc:
+        return False, "Không tìm thấy môn học."
+
+    # Không xóa nếu môn học đang được phân công giảng dạy
+    if monHoc.phanCongs:
+        return False, "Không thể xóa môn học đang được phân công giảng dạy."
+
+    try:
+        db.session.delete(monHoc)
+        db.session.commit()
+
+        return True, "Xóa môn học thành công."
+
+    except Exception as e:
+        db.session.rollback()
+        return False, f"Lỗi khi xóa môn học: {str(e)}"
+
+# ==============================
+# QUẢN LÝ NĂM HỌC
+# ==============================
+
+# Lấy danh sách năm học
+def layDanhSachNamHoc():
+    return NamHoc.query.order_by(
+        NamHoc.ngayBatDau.desc()
+    ).all()
+
+
+# Lấy năm học hiện tại
+def layNamHocHienTai():
+    homNay = date.today()
+
+    return NamHoc.query.filter(
+        NamHoc.ngayBatDau <= homNay,
+        NamHoc.ngayKetThuc >= homNay
+    ).first()
+
+
+# Lấy năm học theo mã
+def layNamHocTheoMa(maNamHoc):
+    if not maNamHoc:
+        return None
+
+    return NamHoc.query.filter_by(
+        maNamHoc=maNamHoc
+    ).first()
+
+
+# Tìm kiếm năm học
+def timKiemNamHoc(tuKhoa):
+    tuKhoa = (tuKhoa or "").strip()
+
+    return NamHoc.query.filter(
+        db.or_(
+            NamHoc.maNamHoc.ilike(f"%{tuKhoa}%"),
+            NamHoc.tenNamHoc.ilike(f"%{tuKhoa}%")
+        )
+    ).order_by(NamHoc.ngayBatDau.desc()).all()
+
+
+# Thêm năm học
+def themNamHoc(maNamHoc, tenNamHoc, ngayBatDau, ngayKetThuc):
+    maNamHoc = (maNamHoc or "").strip()
+    tenNamHoc = (tenNamHoc or "").strip()
+
+    if not maNamHoc or not tenNamHoc or not ngayBatDau or not ngayKetThuc:
+        return False, "Vui lòng nhập đầy đủ thông tin năm học."
+
+    if isinstance(ngayBatDau, str):
+        ngayBatDau = date.fromisoformat(ngayBatDau)
+
+    if isinstance(ngayKetThuc, str):
+        ngayKetThuc = date.fromisoformat(ngayKetThuc)
+
+    if ngayBatDau >= ngayKetThuc:
+        return False, "Ngày bắt đầu phải trước ngày kết thúc."
+
+    if layNamHocTheoMa(maNamHoc):
+        return False, "Mã năm học đã tồn tại."
+
+    try:
+        namHoc = NamHoc(
+            maNamHoc=maNamHoc,
+            tenNamHoc=tenNamHoc,
+            ngayBatDau=ngayBatDau,
+            ngayKetThuc=ngayKetThuc
+        )
+
+        db.session.add(namHoc)
+        db.session.commit()
+
+        return True, "Thêm năm học thành công."
+
+    except Exception as e:
+        db.session.rollback()
+        return False, f"Lỗi khi thêm năm học: {str(e)}"
+
+
+# Cập nhật năm học
+def capNhatNamHoc(maNamHoc, tenNamHoc, ngayBatDau, ngayKetThuc):
+    namHoc = layNamHocTheoMa(maNamHoc)
+
+    if not namHoc:
+        return False, "Không tìm thấy năm học."
+
+    try:
+        if isinstance(ngayBatDau, str):
+            ngayBatDau = date.fromisoformat(ngayBatDau)
+
+        if isinstance(ngayKetThuc, str):
+            ngayKetThuc = date.fromisoformat(ngayKetThuc)
+
+        if not tenNamHoc or not ngayBatDau or not ngayKetThuc:
+            return False, "Vui lòng nhập đầy đủ thông tin."
+
+        if ngayBatDau >= ngayKetThuc:
+            return False, "Ngày bắt đầu phải trước ngày kết thúc."
+
+        namHoc.tenNamHoc = tenNamHoc.strip()
+        namHoc.ngayBatDau = ngayBatDau
+        namHoc.ngayKetThuc = ngayKetThuc
+
+        db.session.commit()
+
+        return True, "Cập nhật năm học thành công."
+
+    except Exception as e:
+        db.session.rollback()
+        return False, f"Lỗi khi cập nhật năm học: {str(e)}"
+
+
+# Xóa năm học
+def xoaNamHoc(maNamHoc):
+    namHoc = layNamHocTheoMa(maNamHoc)
+
+    if not namHoc:
+        return False, "Không tìm thấy năm học."
+
+    try:
+        if namHoc.lopHocs:
+            return False, "Không thể xóa năm học đang có lớp học."
+
+        db.session.delete(namHoc)
+        db.session.commit()
+
+        return True, "Xóa năm học thành công."
+
+    except Exception as e:
+        db.session.rollback()
+        return False, f"Lỗi khi xóa năm học: {str(e)}"
+
+
+# ==============================
+# QUẢN LÝ TÀI KHOẢN
+# ==============================
+
+# Lấy danh sách tài khoản
+def layDanhSachTaiKhoan():
+    return NguoiDung.query.order_by(
+        NguoiDung.hoTen.asc()
+    ).all()
+
+
+# Tìm kiếm tài khoản theo mã, họ tên hoặc email
+def timKiemTaiKhoan(tuKhoa):
+    tuKhoa = (tuKhoa or "").strip()
+
+    return NguoiDung.query.filter(
+        db.or_(
+            NguoiDung.maNguoiDung.ilike(f"%{tuKhoa}%"),
+            NguoiDung.hoTen.ilike(f"%{tuKhoa}%"),
+            NguoiDung.email.ilike(f"%{tuKhoa}%")
+        )
+    ).order_by(NguoiDung.hoTen.asc()).all()
+
+
+# Tạo mã người dùng
+def sinhMaNguoiDung():
+    soLuong = NguoiDung.query.count()
+    ma = f"ND{soLuong + 1:04d}"
+
+    while NguoiDung.query.filter_by(maNguoiDung=ma).first():
+        ma = f"ND{uuid.uuid4().hex[:6].upper()}"
+
+    return ma
+
+
+# Tạo tài khoản giáo viên
+def taoTaiKhoanGiaoVien(hoTen, email, matKhau):
+    hoTen = (hoTen or "").strip()
+    email = (email or "").strip()
+    matKhau = matKhau or ""
+
+    if not hoTen or not email or not matKhau:
+        return False, "Vui lòng nhập đầy đủ thông tin."
+
+    if NguoiDung.query.filter_by(email=email).first():
+        return False, "Email đã được sử dụng."
+
+    maNguoiDung = sinhMaNguoiDung()
+
+    try:
+        nguoiDung = NguoiDung(
+            maNguoiDung=maNguoiDung,
+            hoTen=hoTen,
+            chucVu="Giáo viên",
+            email=email,
+            matKhau=generate_password_hash(matKhau)
+        )
+
+        giaoVien = GiaoVien(
+            maGiaoVien=f"GV{maNguoiDung[2:]}",
+            maNguoiDung=maNguoiDung
+        )
+
+        db.session.add(nguoiDung)
+        db.session.add(giaoVien)
+        db.session.commit()
+
+        return True, "Tạo tài khoản giáo viên thành công."
+
+    except Exception as e:
+        db.session.rollback()
+        return False, f"Lỗi tạo tài khoản giáo viên: {str(e)}"
+
+
+# Tạo tài khoản giáo vụ
+def taoTaiKhoanGiaoVu(hoTen, email, matKhau):
+    hoTen = (hoTen or "").strip()
+    email = (email or "").strip()
+    matKhau = matKhau or ""
+
+    if not hoTen or not email or not matKhau:
+        return False, "Vui lòng nhập đầy đủ thông tin."
+
+    if NguoiDung.query.filter_by(email=email).first():
+        return False, "Email đã được sử dụng."
+
+    maNguoiDung = sinhMaNguoiDung()
+
+    try:
+        nguoiDung = NguoiDung(
+            maNguoiDung=maNguoiDung,
+            hoTen=hoTen,
+            chucVu="Giáo vụ",
+            email=email,
+            matKhau=generate_password_hash(matKhau)
+        )
+
+        giaoVu = GiaoVu(
+            maGiaoVu=f"GU{maNguoiDung[2:]}",
+            maNguoiDung=maNguoiDung
+        )
+
+        db.session.add(nguoiDung)
+        db.session.add(giaoVu)
+        db.session.commit()
+
+        return True, "Tạo tài khoản giáo vụ thành công."
+
+    except Exception as e:
+        db.session.rollback()
+        return False, f"Lỗi tạo tài khoản giáo vụ: {str(e)}"
+
+
+# Cập nhật tài khoản
+def capNhatTaiKhoan(maNguoiDung, hoTen, email, matKhau=None):
+    nguoiDung = NguoiDung.query.filter_by(
+        maNguoiDung=maNguoiDung
+    ).first()
+
+    if not nguoiDung:
+        return False, "Không tìm thấy tài khoản."
+
+    hoTen = (hoTen or "").strip()
+    email = (email or "").strip()
+
+    if not hoTen or not email:
+        return False, "Họ tên và email không được để trống."
+
+    emailTonTai = NguoiDung.query.filter(
+        NguoiDung.email == email,
+        NguoiDung.maNguoiDung != maNguoiDung
+    ).first()
+
+    if emailTonTai:
+        return False, "Email đã được tài khoản khác sử dụng."
+
+    try:
+        nguoiDung.hoTen = hoTen
+        nguoiDung.email = email
+
+        if matKhau and matKhau.strip():
+            nguoiDung.matKhau = generate_password_hash(
+                matKhau.strip()
+            )
+
+        db.session.commit()
+        return True, "Cập nhật tài khoản thành công."
+
+    except Exception as e:
+        db.session.rollback()
+        return False, f"Lỗi cập nhật tài khoản: {str(e)}"
+
+
+# Xóa tài khoản
+def xoaTaiKhoan(maNguoiDung):
+    nguoiDung = NguoiDung.query.filter_by(
+        maNguoiDung=maNguoiDung
+    ).first()
+
+    if not nguoiDung:
+        return False, "Không tìm thấy tài khoản."
+
+    try:
+        # Không xóa giáo viên đang có phân công
+        if nguoiDung.giaoVien and nguoiDung.giaoVien.phanCongs:
+            return False, "Không thể xóa giáo viên đang có phân công giảng dạy."
+
+        db.session.delete(nguoiDung)
+        db.session.commit()
+
+        return True, "Xóa tài khoản thành công."
+
+    except Exception as e:
+        db.session.rollback()
+        return False, f"Lỗi xóa tài khoản: {str(e)}"
 
 
 def themHocSinh(formData: dict, maGiaoVu: str = None):
@@ -258,29 +756,33 @@ def layHocSinhChuaCoLop():
   )
 
 
-def kiemTraSiSoLop(lopObj: LopHoc, soHocSinhThemMoi: int, quyDinh: dict):
-  siSoHienTai = HocSinh.query.filter_by(maLopHoc=lopObj.maLopHoc).count()
-  siSoToiDa = (
-      lopObj.siSoLop
-      if (lopObj.siSoLop and lopObj.siSoLop > 0)
-      else quyDinh["siSoToiDa"]
-  )
-  # Lưu ý: nếu lopObj.siSoLop là sĩ số hiện tại thì dùng quyDinh["siSoToiDa"] làm trần tối đa
-  siSoToiDa = quyDinh["siSoToiDa"]
-  if siSoHienTai + soHocSinhThemMoi > siSoToiDa:
-    return (
-        False,
-        (
-            f"Lớp {lopObj.tenLop} hiện đã đủ sĩ số."
-        ),
-    )
-  return True, "Sĩ số hợp lệ."
+def kiemTraSiSoLop(lopObj, soHocSinhThemMoi, quyDinh):
+    if not lopObj:
+        return False, "Không tìm thấy lớp học."
+
+    siSoHienTai = HocSinh.query.filter_by(
+        maLopHoc=lopObj.maLopHoc
+    ).count()
+
+    siSoToiDa = quyDinh["siSoToiDa"]
+
+    if siSoHienTai + soHocSinhThemMoi > siSoToiDa:
+        return (
+            False,
+            f"Lớp {lopObj.tenLop} chỉ được tối đa "
+            f"{siSoToiDa} học sinh."
+        )
+
+    return True, "Sĩ số hợp lệ."
 
 
-def capNhatSiSoLop(maLopHoc: str):
-  lopObj = layLopTheoMa(maLopHoc)
-  if lopObj:
-    lopObj.siSoLop = HocSinh.query.filter_by(maLopHoc=maLopHoc).count()
+def capNhatSiSoLop(maLopHoc):
+    lopObj = layLopTheoMa(maLopHoc)
+
+    if lopObj:
+        lopObj.siSoLop = HocSinh.query.filter_by(
+            maLopHoc=maLopHoc
+        ).count()
 
 
 def themHocSinhVaoLop(maLopHoc: str, danhSachMaHocSinh: list[str]):
@@ -348,654 +850,43 @@ def dieuChinhLopHocSinh(maHocSinh: str, maLopMoi: str | None):
     return False, f"Lỗi khi điều chỉnh lớp: {str(e)}"
 
 
-# ==========================================
-# QUẢN LÝ MÔN HỌC
-# ==========================================
 
-# Lấy toàn bộ danh sách môn học
-def layDanhSachMonHoc():
-    return MonHoc.query.order_by(MonHoc.maMonHoc.asc()).all()
+# ==============================
+# LẤY PHÂN CÔNG GIẢNG DẠY CỦA GIÁO VIÊN
+# ==============================
 
-
-# Tìm môn học theo mã
-def layMonHocTheoMa(maMonHoc):
-    return MonHoc.query.filter_by(maMonHoc=maMonHoc).first()
-
-
-# Tìm kiếm môn học theo mã hoặc tên
-def timKiemMonHoc(tuKhoa):
-    return MonHoc.query.filter(
-        (MonHoc.maMonHoc.ilike(f"%{tuKhoa}%")) |
-        (MonHoc.tenMonHoc.ilike(f"%{tuKhoa}%"))
-    ).order_by(MonHoc.maMonHoc.asc()).all()
-
-
-# Thêm môn học mới
-def themMonHoc(maMonHoc, tenMonHoc):
-    maMonHoc = (maMonHoc or "").strip()
-    tenMonHoc = (tenMonHoc or "").strip()
-
-    # Kiểm tra dữ liệu đầu vào
-    if not maMonHoc or not tenMonHoc:
-        return False, "Vui lòng nhập đầy đủ mã và tên môn học."
-
-    # Kiểm tra mã môn học đã tồn tại
-    if layMonHocTheoMa(maMonHoc):
-        return False, "Mã môn học đã tồn tại."
-
-    try:
-        monHoc = MonHoc(
-            maMonHoc=maMonHoc,
-            tenMonHoc=tenMonHoc
-        )
-
-        db.session.add(monHoc)
-        db.session.commit()
-
-        return True, "Thêm môn học thành công."
-
-    except Exception as e:
-        db.session.rollback()
-        return False, f"Lỗi khi thêm môn học: {str(e)}"
-
-
-# Cập nhật thông tin môn học
-def capNhatMonHoc(maMonHoc, tenMonHoc):
-    monHoc = layMonHocTheoMa(maMonHoc)
-
-    if not monHoc:
-        return False, "Không tìm thấy môn học."
-
-    tenMonHoc = (tenMonHoc or "").strip()
-
-    if not tenMonHoc:
-        return False, "Tên môn học không được để trống."
-
-    try:
-        monHoc.tenMonHoc = tenMonHoc
-        db.session.commit()
-
-        return True, "Cập nhật môn học thành công."
-
-    except Exception as e:
-        db.session.rollback()
-        return False, f"Lỗi khi cập nhật môn học: {str(e)}"
-
-
-# Xóa môn học
-def xoaMonHoc(maMonHoc):
-    monHoc = layMonHocTheoMa(maMonHoc)
-
-    if not monHoc:
-        return False, "Không tìm thấy môn học."
-
-    try:
-        db.session.delete(monHoc)
-        db.session.commit()
-
-        return True, "Xóa môn học thành công."
-
-    except Exception:
-        db.session.rollback()
-        return False, (
-            "Không thể xóa môn học này vì có thể đang được "
-            "sử dụng trong phân công giảng dạy."
-        )
-
-# ==========================================
-# QUẢN LÝ NĂM HỌC
-# ==========================================
-
-# Lấy danh sách tất cả năm học trong database
-def layDanhSachNamHoc():
-
-    # Sắp xếp năm học theo ngày bắt đầu giảm dần
-    # Năm học mới hơn sẽ được hiển thị trước
-    dsNamHoc = NamHoc.query.order_by(
-        NamHoc.ngayBatDau.desc()
-    ).all()
-
-    # Trả về danh sách năm học
-    return dsNamHoc
-
-#Lấy năm học hiện tại
-
-def layNamHocHienTai():
-
-    # Lấy ngày hiện tại từ máy chủ
-    homNay = date.today()
-
-    # Tìm năm học có ngày hiện tại nằm trong khoảng
-    # từ ngày bắt đầu đến ngày kết thúc
-    namHoc = NamHoc.query.filter(
-        NamHoc.ngayBatDau <= homNay,
-        NamHoc.ngayKetThuc >= homNay
-    ).order_by(
-        NamHoc.ngayBatDau.desc()
-    ).first()
-
-    # Trả về năm học tìm được
-    # Nếu không có thì trả về None
-    return namHoc
-
-# Lấy năm học theo mã
-
-def layNamHocTheoMa(maNamHoc):
-
-    # Tìm năm học có mã trùng với mã được truyền vào
-    # Nếu không tìm thấy, kết quả trả về là None
-    return NamHoc.query.filter_by(
-        maNamHoc=maNamHoc
-    ).first()
-
-
-# Tìm kiếm năm học
-
-def timKiemNamHoc(tuKhoa):
-
-    # Loại bỏ khoảng trắng thừa
-    tuKhoa = (tuKhoa or "").strip()
-
-    # Nếu không nhập từ khóa thì trả về toàn bộ danh sách
-    if not tuKhoa:
-        return layDanhSachNamHoc()
-
-    # Tìm kiếm theo mã năm học hoặc tên năm học
-    # ilike hỗ trợ tìm kiếm không phân biệt chữ hoa, chữ thường
-    dsNamHoc = NamHoc.query.filter(
-        (NamHoc.maNamHoc.ilike(f"%{tuKhoa}%")) |
-        (NamHoc.tenNamHoc.ilike(f"%{tuKhoa}%"))
-    ).order_by(
-        NamHoc.ngayBatDau.desc()
-    ).all()
-
-    return dsNamHoc
-
-
-# Thêm năm học
-
-def themNamHoc(maNamHoc, tenNamHoc, ngayBatDau, ngayKetThuc, maQuanTri=None):
-
-    # Loại bỏ khoảng trắng thừa
-    maNamHoc = (maNamHoc or "").strip()
-    tenNamHoc = (tenNamHoc or "").strip()
-
-    # Kiểm tra mã và tên năm học
-    if not maNamHoc or not tenNamHoc:
-        return False, "Vui lòng nhập đầy đủ mã và tên năm học."
-
-    # Kiểm tra mã năm học đã tồn tại chưa
-    if layNamHocTheoMa(maNamHoc):
-        return False, "Mã năm học đã tồn tại."
-
-    try:
-        # Chuyển chuỗi ngày thành kiểu date
-        # Ví dụ: "2026-09-05" thành date(2026, 9, 5)
-        ngayBatDau = date.fromisoformat(ngayBatDau) if ngayBatDau else None
-        ngayKetThuc = date.fromisoformat(ngayKetThuc) if ngayKetThuc else None
-
-        # Kiểm tra ngày bắt đầu và ngày kết thúc
-        if ngayBatDau and ngayKetThuc:
-            if ngayBatDau >= ngayKetThuc:
-                return False, "Ngày bắt đầu phải trước ngày kết thúc."
-
-        # Tạo đối tượng năm học mới
-        namHoc = NamHoc(
-            maNamHoc=maNamHoc,
-            maQuanTri=maQuanTri,
-            tenNamHoc=tenNamHoc,
-            ngayBatDau=ngayBatDau,
-            ngayKetThuc=ngayKetThuc
-        )
-
-        # Thêm năm học vào phiên làm việc của database
-        db.session.add(namHoc)
-
-        # Lưu dữ liệu vào database
-        db.session.commit()
-
-        return True, "Thêm năm học thành công."
-
-    except ValueError:
-        # Xử lý khi ngày tháng nhập không đúng định dạng
-        db.session.rollback()
-        return False, "Ngày tháng không hợp lệ."
-
-    except Exception as e:
-        # Hủy thao tác nếu xảy ra lỗi
-        db.session.rollback()
-        return False, f"Lỗi khi thêm năm học: {str(e)}"
-
-
-# Cập nhật năm học
-
-def capNhatNamHoc(maNamHoc, tenNamHoc, ngayBatDau, ngayKetThuc):
-
-    # Tìm năm học cần cập nhật
-    namHoc = layNamHocTheoMa(maNamHoc)
-
-    # Kiểm tra năm học có tồn tại không
-    if not namHoc:
-        return False, "Không tìm thấy năm học."
-
-    # Kiểm tra tên năm học
-    tenNamHoc = (tenNamHoc or "").strip()
-
-    if not tenNamHoc:
-        return False, "Tên năm học không được để trống."
-
-    try:
-        # Chuyển đổi ngày tháng
-        ngayBatDau = date.fromisoformat(ngayBatDau) if ngayBatDau else None
-        ngayKetThuc = date.fromisoformat(ngayKetThuc) if ngayKetThuc else None
-
-        # Kiểm tra ngày bắt đầu phải trước ngày kết thúc
-        if ngayBatDau and ngayKetThuc:
-            if ngayBatDau >= ngayKetThuc:
-                return False, "Ngày bắt đầu phải trước ngày kết thúc."
-
-        # Cập nhật thông tin năm học
-        namHoc.tenNamHoc = tenNamHoc
-        namHoc.ngayBatDau = ngayBatDau
-        namHoc.ngayKetThuc = ngayKetThuc
-
-        # Lưu thay đổi vào database
-        db.session.commit()
-
-        return True, "Cập nhật năm học thành công."
-
-    except ValueError:
-        db.session.rollback()
-        return False, "Ngày tháng không hợp lệ."
-
-    except Exception as e:
-        db.session.rollback()
-        return False, f"Lỗi khi cập nhật năm học: {str(e)}"
-
-
-# Xóa năm học
-
-def xoaNamHoc(maNamHoc):
-
-    # Tìm năm học cần xóa
-    namHoc = layNamHocTheoMa(maNamHoc)
-
-    # Kiểm tra năm học có tồn tại không
-    if not namHoc:
-        return False, "Không tìm thấy năm học."
-
-    # Lấy năm học hiện tại dựa trên ngày tháng
-    namHocHienTai = layNamHocHienTai()
-
-    # Không cho phép xóa năm học hiện tại
-    if namHocHienTai and namHocHienTai.maNamHoc == maNamHoc:
-        return False, "Không thể xóa năm học hiện tại."
-
-    try:
-        # Xóa năm học khỏi database
-        db.session.delete(namHoc)
-
-        # Lưu thao tác xóa
-        db.session.commit()
-
-        return True, "Xóa năm học thành công."
-
-    except Exception:
-        # Hoàn tác nếu năm học đang được lớp học sử dụng
-        db.session.rollback()
-
-        return False, (
-            "Không thể xóa năm học này vì vẫn còn lớp học "
-            "đang sử dụng năm học đó."
-        )
-
-# ==========================================
-# QUẢN LÝ TÀI KHOẢN
-# ==========================================
-
-# Sinh mã tài khoản tự động
-def sinhMaTaiKhoan(model, tenTruong, tienTo):
-    soLuong = db.session.query(
-        getattr(model, tenTruong)
-    ).count()
-
-    maMoi = f"{tienTo}{soLuong + 1:04d}"
-
-    # Kiểm tra mã đã tồn tại chưa
-    while model.query.filter_by(
-        **{tenTruong: maMoi}
-    ).first():
-        maMoi = f"{tienTo}{uuid.uuid4().hex[:6].upper()}"
-
-    return maMoi
-
-
-# Lấy danh sách tất cả tài khoản
-def layDanhSachTaiKhoan():
-    return NguoiDung.query.order_by(
-        NguoiDung.maNguoiDung.asc()
-    ).all()
-
-
-# Tìm tài khoản theo mã
-def layTaiKhoanTheoMa(maNguoiDung):
-    if not maNguoiDung:
-        return None
-
-    return NguoiDung.query.filter_by(
-        maNguoiDung=maNguoiDung
-    ).first()
-
-
-# Tìm kiếm tài khoản theo mã, họ tên, email hoặc chức vụ
-def timKiemTaiKhoan(tuKhoa):
-    tuKhoa = (tuKhoa or "").strip()
-
-    if not tuKhoa:
-        return layDanhSachTaiKhoan()
-
-    return NguoiDung.query.filter(
-        (NguoiDung.maNguoiDung.ilike(f"%{tuKhoa}%")) |
-        (NguoiDung.hoTen.ilike(f"%{tuKhoa}%")) |
-        (NguoiDung.email.ilike(f"%{tuKhoa}%")) |
-        (NguoiDung.chucVu.ilike(f"%{tuKhoa}%"))
-    ).order_by(
-        NguoiDung.maNguoiDung.asc()
-    ).all()
-
-
-# Kiểm tra email đã được sử dụng chưa
-def kiemTraEmailTaiKhoan(email, maNguoiDung=None):
-    truyVan = NguoiDung.query.filter(
-        func.lower(NguoiDung.email) == email.lower()
-    )
-
-    if maNguoiDung:
-        truyVan = truyVan.filter(
-            NguoiDung.maNguoiDung != maNguoiDung
-        )
-
-    return truyVan.first() is not None
-
-
-# Tạo tài khoản giáo viên
-def taoTaiKhoanGiaoVien(hoTen, email, matKhau, monGiangDay=None):
-    hoTen = (hoTen or "").strip()
-    email = (email or "").strip()
-    matKhau = (matKhau or "").strip()
-    monGiangDay = (monGiangDay or "").strip() or None
-
-    if not hoTen or not email or not matKhau:
-        return False, "Vui lòng nhập đầy đủ họ tên, email và mật khẩu."
-
-    if kiemTraEmailTaiKhoan(email):
-        return False, "Email này đã được sử dụng."
-
-    try:
-        maNguoiDung = sinhMaTaiKhoan(
-            NguoiDung, "maNguoiDung", "ND"
-        )
-
-        maGiaoVien = sinhMaTaiKhoan(
-            GiaoVien, "maGiaoVien", "GV"
-        )
-
-        # Tạo tài khoản người dùng
-        nguoiDung = NguoiDung(
-            maNguoiDung=maNguoiDung,
-            hoTen=hoTen,
-            chucVu="Giáo viên",
-            email=email,
-            matKhau=generate_password_hash(matKhau)
-        )
-
-        # Tạo thông tin giáo viên tương ứng
-        giaoVien = GiaoVien(
-            maGiaoVien=maGiaoVien,
-            maNguoiDung=maNguoiDung,
-            monGiangDay=monGiangDay
-        )
-
-        db.session.add(nguoiDung)
-        db.session.add(giaoVien)
-        db.session.commit()
-
-        return True, "Tạo tài khoản giáo viên thành công."
-
-    except Exception as e:
-        db.session.rollback()
-        return False, f"Lỗi khi tạo tài khoản giáo viên: {str(e)}"
-
-
-# Tạo tài khoản giáo vụ
-def taoTaiKhoanGiaoVu(hoTen, email, matKhau):
-    hoTen = (hoTen or "").strip()
-    email = (email or "").strip()
-    matKhau = (matKhau or "").strip()
-
-    if not hoTen or not email or not matKhau:
-        return False, "Vui lòng nhập đầy đủ họ tên, email và mật khẩu."
-
-    if kiemTraEmailTaiKhoan(email):
-        return False, "Email này đã được sử dụng."
-
-    try:
-        maNguoiDung = sinhMaTaiKhoan(
-            NguoiDung, "maNguoiDung", "ND"
-        )
-
-        maGiaoVu = sinhMaTaiKhoan(
-            GiaoVu, "maGiaoVu", "GQ"
-        )
-
-        # Tạo tài khoản người dùng
-        nguoiDung = NguoiDung(
-            maNguoiDung=maNguoiDung,
-            hoTen=hoTen,
-            chucVu="Giáo vụ",
-            email=email,
-            matKhau=generate_password_hash(matKhau)
-        )
-
-        # Tạo thông tin giáo vụ tương ứng
-        giaoVu = GiaoVu(
-            maGiaoVu=maGiaoVu,
-            maNguoiDung=maNguoiDung
-        )
-
-        db.session.add(nguoiDung)
-        db.session.add(giaoVu)
-        db.session.commit()
-
-        return True, "Tạo tài khoản giáo vụ thành công."
-
-    except Exception as e:
-        db.session.rollback()
-        return False, f"Lỗi khi tạo tài khoản giáo vụ: {str(e)}"
-
-
-# Cập nhật thông tin tài khoản
-def capNhatTaiKhoan(maNguoiDung, hoTen, email, matKhau=None):
-    nguoiDung = layTaiKhoanTheoMa(maNguoiDung)
-
-    if not nguoiDung:
-        return False, "Không tìm thấy tài khoản."
-
-    hoTen = (hoTen or "").strip()
-    email = (email or "").strip()
-    matKhau = (matKhau or "").strip()
-
-    if not hoTen or not email:
-        return False, "Họ tên và email không được để trống."
-
-    if kiemTraEmailTaiKhoan(email, maNguoiDung):
-        return False, "Email này đã được sử dụng bởi tài khoản khác."
-
-    try:
-        nguoiDung.hoTen = hoTen
-        nguoiDung.email = email
-
-        # Chỉ cập nhật mật khẩu khi người dùng nhập mật khẩu mới
-        if matKhau:
-            nguoiDung.matKhau = generate_password_hash(matKhau)
-
-        db.session.commit()
-
-        return True, "Cập nhật tài khoản thành công."
-
-    except Exception as e:
-        db.session.rollback()
-        return False, f"Lỗi khi cập nhật tài khoản: {str(e)}"
-
-
-# Xóa tài khoản
-def xoaTaiKhoan(maNguoiDung):
-    nguoiDung = layTaiKhoanTheoMa(maNguoiDung)
-
-    if not nguoiDung:
-        return False, "Không tìm thấy tài khoản."
-
-    try:
-        db.session.delete(nguoiDung)
-        db.session.commit()
-
-        return True, "Xóa tài khoản thành công."
-
-    except Exception:
-        db.session.rollback()
-
-        return False, (
-            "Không thể xóa tài khoản này vì dữ liệu liên quan "
-            "đang được sử dụng hoặc có ràng buộc trong hệ thống."
-        )
-# ==================================================
-# CẬP NHẬT QUY ĐỊNH
-# ==================================================
-
-def capNhatQuyDinh(tuoiToiThieu, tuoiToiDa, siSoToiDa, maQuanTri=None):
-
-    try:
-        tuoiToiThieu = int(tuoiToiThieu)
-        tuoiToiDa = int(tuoiToiDa)
-        siSoToiDa = int(siSoToiDa)
-
-    except (ValueError, TypeError):
-        return False, "Các giá trị quy định phải là số nguyên."
-
-    # Kiểm tra tính hợp lệ
-    if tuoiToiThieu < 1:
-        return False, "Tuổi tối thiểu phải lớn hơn 0."
-
-    if tuoiToiDa < 1:
-        return False, "Tuổi tối đa phải lớn hơn 0."
-
-    if tuoiToiThieu > tuoiToiDa:
-        return False, "Tuổi tối thiểu không được lớn hơn tuổi tối đa."
-
-    if siSoToiDa < 1:
-        return False, "Sĩ số tối đa phải lớn hơn 0."
-
-    try:
-        qd = QuyDinh.query.order_by(
-            QuyDinh.maQuyDinh.desc()
-        ).first()
-
-        if not qd:
-            maQuyDinh = "QD" + uuid.uuid4().hex[:8].upper()
-
-            qd = QuyDinh(
-                maQuyDinh=maQuyDinh,
-                maQuanTri=maQuanTri,
-                tuoiToiThieu=tuoiToiThieu,
-                tuoiToiDa=tuoiToiDa,
-                siSoToiDa=siSoToiDa,
-                diemQuaMon=5,
-                soLopToiThieuMoiKhoi=1
-            )
-
-            db.session.add(qd)
-
-        else:
-            qd.tuoiToiThieu = tuoiToiThieu
-            qd.tuoiToiDa = tuoiToiDa
-            qd.siSoToiDa = siSoToiDa
-
-            if maQuanTri:
-                qd.maQuanTri = maQuanTri
-
-        db.session.commit()
-
-        return True, "Cập nhật quy định thành công."
-
-    except Exception as e:
-        db.session.rollback()
-        return False, f"Lỗi khi cập nhật quy định: {str(e)}"
-
-
-# ==========================================================
-# QUẢN LÝ ĐIỂM GIÁO VIÊN
-# ==========================================================
-
-# Quy định hệ số điểm
-HE_SO_DIEM = {
-    "15P": 1,
-    "1T": 2,
-    "THI": 3
-}
-
-
-# ----------------------------------------------------------
-# 1. LẤY DANH SÁCH PHÂN CÔNG CỦA GIÁO VIÊN
-# ----------------------------------------------------------
 
 def layPhanCongGiaoVien(maGiaoVien):
-    """
-    Lấy các lớp, môn học, học kỳ và năm học
-    mà giáo viên được phân công.
-    """
 
     return (
         PhanCongGiangDay.query
         .filter_by(maGiaoVien=maGiaoVien)
+        .order_by(
+            PhanCongGiangDay.namHoc.asc(),
+            PhanCongGiangDay.hocKy.asc(),
+            PhanCongGiangDay.maLopHoc.asc(),
+            PhanCongGiangDay.maMonHoc.asc()
+        )
         .all()
     )
 
 
-# ----------------------------------------------------------
-# 2. KIỂM TRA PHÂN CÔNG CỦA GIÁO VIÊN
-# ----------------------------------------------------------
-def layPhanCongTheoMaGiaoVien(maGiaoVien, maPhanCong):
-    """
-    Kiểm tra phân công có tồn tại và có thuộc
-    giáo viên đang đăng nhập hay không.
-    """
-
-    return (
-        PhanCongGiangDay.query
-        .filter_by(
-            maPhanCong=maPhanCong,
-            maGiaoVien=maGiaoVien
-        )
-        .first()
-    )
+# ==============================
+# LẤY DANH SÁCH HỌC SINH VÀ ĐIỂM ĐÃ NHẬP
+# ==============================
 
 
+def layHocSinhNhapDiem(maPhanCong):
 
-
-def layHocSinhNhapDiem(maGiaoVien, maPhanCong):
-    """
-    Lấy danh sách học sinh thuộc lớp được phân công
-    và các điểm đã nhập của từng học sinh.
-    """
-
-    phanCong = layPhanCongTheoMaGiaoVien(
-        maGiaoVien,
-        maPhanCong
-    )
+    # 1. Kiểm tra phân công giảng dạy
+    phanCong = PhanCongGiangDay.query.filter_by(
+        maPhanCong=maPhanCong
+    ).first()
 
     if not phanCong:
-        return None, "Không tìm thấy phân công giảng dạy."
+        return []
 
+    # 2. Lấy danh sách học sinh thuộc lớp
     dsHocSinh = (
         HocSinh.query
         .filter_by(maLopHoc=phanCong.maLopHoc)
@@ -1003,438 +894,497 @@ def layHocSinhNhapDiem(maGiaoVien, maPhanCong):
         .all()
     )
 
-    ketQua = []
-
-    for hocSinh in dsHocSinh:
-
-        dsDiem = (
-            Diem.query
-            .filter_by(
-                maHocSinh=hocSinh.maHocSinh,
-                maPhanCong=maPhanCong
-            )
-            .order_by(Diem.ngayNhap.asc(), Diem.maDiem.asc())
-            .all()
-        )
-
-        diem15P = []
-        diem1T = []
-        diemThi = []
-
-        for diem in dsDiem:
-
-            if diem.loaiDiem == "15P":
-                diem15P.append(float(diem.giaTri))
-
-            elif diem.loaiDiem == "1T":
-                diem1T.append(float(diem.giaTri))
-
-            elif diem.loaiDiem == "THI":
-                diemThi.append(float(diem.giaTri))
-
-        ketQua.append({
-            "maHocSinh": hocSinh.maHocSinh,
-            "hoTen": hocSinh.hoTen,
-            "diem15P": diem15P,
-            "diem1T": diem1T,
-            "diemThi": diemThi
-        })
-
-    return ketQua, None
-
-
-
-# ----------------------------------------------------------
-# 4. KIỂM TRA DỮ LIỆU ĐIỂM
-# ----------------------------------------------------------
-
-def kiemTraDuLieuDiem(dsDiem):
-    """
-    Kiểm tra dữ liệu điểm trước khi lưu.
-    Điểm phải nằm trong khoảng từ 0 đến 10.
-    """
-
-    if not isinstance(dsDiem, list):
-        return False, "Dữ liệu điểm không hợp lệ."
-
-    for hocSinh in dsDiem:
-
-        if not isinstance(hocSinh, dict):
-            return False, "Thông tin học sinh không hợp lệ."
-
-        for loaiDiem, gioiHan in [
-            ("15P", 5),
-            ("1T", 3),
-            ("THI", 1)
-        ]:
-
-            danhSach = hocSinh.get(loaiDiem, [])
-
-            if danhSach is None:
-                danhSach = []
-
-            if not isinstance(danhSach, list):
-                return False, f"Dữ liệu điểm {loaiDiem} không hợp lệ."
-
-            if len(danhSach) > gioiHan:
-                return False, (
-                    f"Số cột điểm {loaiDiem} vượt quá "
-                    f"quy định ({gioiHan} cột)."
-                )
-
-            for giaTri in danhSach:
-
-                if giaTri is None or giaTri == "":
-                    continue
-
-                try:
-                    diem = float(giaTri)
-                except (TypeError, ValueError):
-                    return False, "Điểm phải là số."
-
-                if diem < 0 or diem > 10:
-                    return False, "Điểm phải nằm trong khoảng từ 0 đến 10."
-
-    return True, "Dữ liệu hợp lệ."
-
-
-
-def luuDiemHocSinh(maGiaoVien, maPhanCong, dsDiem):
-    """
-    Lưu điểm của học sinh theo phân công giảng dạy.
-
-    Mỗi học sinh gồm:
-    - 15P: danh sách điểm kiểm tra 15 phút.
-    - 1T: danh sách điểm kiểm tra một tiết.
-    - THI: danh sách điểm thi.
-    """
-
-    phanCong = layPhanCongTheoMaGiaoVien(
-        maGiaoVien,
-        maPhanCong
-    )
-
-    if not phanCong:
-        return False, "Bạn không có quyền nhập điểm cho phân công này."
-
-    hopLe, thongBao = kiemTraDuLieuDiem(dsDiem)
-
-    if not hopLe:
-        return False, thongBao
-
-    # Lấy danh sách học sinh thuộc lớp được phân công
-    maHocSinhHopLe = {
-        hocSinh.maHocSinh
-        for hocSinh in HocSinh.query.filter_by(
-            maLopHoc=phanCong.maLopHoc
-        ).all()
-    }
-
-    # Kiểm tra học sinh được gửi lên có thuộc lớp không
-    for hocSinh in dsDiem:
-
-        maHocSinh = hocSinh.get("maHocSinh")
-
-        if maHocSinh not in maHocSinhHopLe:
-            return False, "Có học sinh không thuộc lớp được phân công."
-
-    try:
-
-        for hocSinh in dsDiem:
-
-            maHocSinh = hocSinh["maHocSinh"]
-
-            # Xóa điểm cũ của học sinh trong phân công này
-            Diem.query.filter_by(
-                maHocSinh=maHocSinh,
-                maPhanCong=maPhanCong
-            ).delete(synchronize_session=False)
-
-            # Thêm lại toàn bộ điểm được gửi lên
-            for loaiDiem in ["15P", "1T", "THI"]:
-
-                danhSach = hocSinh.get(loaiDiem, [])
-
-                if danhSach is None:
-                    danhSach = []
-
-                for giaTri in danhSach:
-
-                    if giaTri is None or giaTri == "":
-                        continue
-
-                    diemMoi = Diem(
-                        maDiem=uuid.uuid4().hex[:20],
-                        maHocSinh=maHocSinh,
-                        maPhanCong=maPhanCong,
-                        loaiDiem=loaiDiem,
-                        giaTri=float(giaTri),
-                        heSo=HE_SO_DIEM[loaiDiem],
-                        ngayNhap=date.today()
-                    )
-
-                    db.session.add(diemMoi)
-
-        db.session.commit()
-
-        return True, "Đã lưu điểm thành công."
-
-    except Exception as e:
-
-        db.session.rollback()
-
-        print("Lỗi lưu điểm:", e)
-
-        return False, "Có lỗi xảy ra khi lưu điểm."
-
-
-
-def layBaoCaoDiemTrungBinhLop(maGiaoVien, maLopHoc, namHoc):
-    """
-    Lấy báo cáo điểm trung bình cả năm của lớp.
-
-    - Giáo viên phải được phân công dạy lớp trong năm học.
-    - Lấy điểm tất cả các môn của lớp, không chỉ môn của giáo viên hiện tại.
-    - ĐTB HK = (TB 15P + 2 * TB 1T + 3 * TB THI) / 6.
-    - ĐTB năm = (HK1 + 2 * HK2) / 3.
-    - Thiếu điểm một loại hoặc thiếu một học kỳ thì không tính ĐTB năm.
-    """
-
-    if not maGiaoVien or not maLopHoc or not namHoc:
-        return None, "Vui lòng chọn đầy đủ lớp và năm học."
-
-    # Kiểm tra lớp có tồn tại không.
-    lopHoc = LopHoc.query.filter_by(
-        maLopHoc=maLopHoc
-    ).first()
-
-    if not lopHoc:
-        return None, "Không tìm thấy lớp học."
-
-    # Lấy tất cả phân công của lớp trong năm học.
-    dsPhanCong = (
-        PhanCongGiangDay.query
-        .filter_by(
-            maLopHoc=maLopHoc,
-            namHoc=namHoc
-        )
-        .all()
-    )
-
-    if not dsPhanCong:
-        return None, "Không tìm thấy phân công giảng dạy của lớp trong năm học này."
-
-    # Kiểm tra giáo viên hiện tại có được phân công dạy lớp không.
-    coPhanCong = any(
-        pc.maGiaoVien == maGiaoVien
-        for pc in dsPhanCong
-    )
-
-    if not coPhanCong:
-        return None, "Bạn không có quyền xem báo cáo của lớp này."
-
-    # Gom phân công theo môn và học kỳ.
-    phanCongTheoMon = {}
-
-    for pc in dsPhanCong:
-        maMon = pc.maMonHoc
-
-        if maMon not in phanCongTheoMon:
-            phanCongTheoMon[maMon] = {
-                "tenMonHoc": (
-                    pc.monHoc.tenMonHoc
-                    if pc.monHoc else maMon
-                ),
-                "HK1": None,
-                "HK2": None
-            }
-
-        hocKy = str(pc.hocKy)
-
-        if hocKy in ("1", "HK1"):
-            phanCongTheoMon[maMon]["HK1"] = pc.maPhanCong
-
-        elif hocKy in ("2", "HK2"):
-            phanCongTheoMon[maMon]["HK2"] = pc.maPhanCong
-
-    # Lấy danh sách học sinh của lớp.
-    dsHocSinh = (
-        HocSinh.query
-        .filter_by(maLopHoc=maLopHoc)
-        .order_by(
-            HocSinh.maHocSinh.asc()
-        )
-        .all()
-    )
-
-    if not dsHocSinh:
-        return None, "Lớp này chưa có học sinh."
-
-    # Lấy toàn bộ điểm của các phân công trong lớp.
-    dsMaPhanCong = [
-        pc.maPhanCong
-        for pc in dsPhanCong
-    ]
-
+    # 3. Lấy toàn bộ điểm của phân công
     dsDiem = (
         Diem.query
-        .filter(
-            Diem.maPhanCong.in_(dsMaPhanCong)
-        )
+        .filter_by(maPhanCong=maPhanCong)
+        .order_by(Diem.ngayNhap.asc(), Diem.maDiem.asc())
         .all()
     )
 
-    # Gom điểm theo học sinh và phân công.
+    # 4. Gom điểm theo mã học sinh
     diemTheoHocSinh = {}
 
     for diem in dsDiem:
-        khoa = (
-            diem.maHocSinh,
-            diem.maPhanCong
-        )
 
-        if khoa not in diemTheoHocSinh:
-            diemTheoHocSinh[khoa] = {
-                "15P": [],
-                "1T": [],
-                "THI": []
+        maHocSinh = diem.maHocSinh
+
+        if maHocSinh not in diemTheoHocSinh:
+            diemTheoHocSinh[maHocSinh] = {
+                "diem15P": [],
+                "diem1T": [],
+                "diemThi": []
             }
 
-        if diem.loaiDiem in diemTheoHocSinh[khoa]:
-            diemTheoHocSinh[khoa][diem.loaiDiem].append(
-                float(diem.giaTri)
+        if diem.loaiDiem == "15P":
+            diemTheoHocSinh[maHocSinh]["diem15P"].append(
+                diem.giaTri
             )
 
-    # Tính điểm trung bình một học kỳ.
-    def tinhDiemHocKy(maHocSinh, maPhanCong):
+        elif diem.loaiDiem == "1T":
+            diemTheoHocSinh[maHocSinh]["diem1T"].append(
+                diem.giaTri
+            )
 
-        if not maPhanCong:
-            return None
+        elif diem.loaiDiem == "THI":
+            diemTheoHocSinh[maHocSinh]["diemThi"].append(
+                diem.giaTri
+            )
 
-        ds = diemTheoHocSinh.get(
-            (maHocSinh, maPhanCong),
+    # 5. Tạo danh sách kết quả trả về
+    ketQua = []
+
+    for hs in dsHocSinh:
+
+        diemHS = diemTheoHocSinh.get(
+            hs.maHocSinh,
             {
-                "15P": [],
-                "1T": [],
-                "THI": []
+                "diem15P": [],
+                "diem1T": [],
+                "diemThi": []
             }
         )
 
-        diem15P = ds["15P"]
-        diem1T = ds["1T"]
-        diemThi = ds["THI"]
-
-        # Thiếu một trong ba loại điểm thì không tính.
-        if not diem15P or not diem1T or not diemThi:
-            return None
-
-        tb15P = sum(diem15P) / len(diem15P)
-        tb1T = sum(diem1T) / len(diem1T)
-        tbThi = sum(diemThi) / len(diemThi)
-
-        return (tb15P + 2 * tb1T + 3 * tbThi) / 6
-
-    # Tính điểm từng học sinh.
-    ketQuaHocSinh = []
-
-    for hocSinh in dsHocSinh:
-
-        diemTheoMon = {}
-        dsDiemNam = []
-
-        for maMon, thongTinMon in phanCongTheoMon.items():
-
-            diemHK1 = tinhDiemHocKy(
-                hocSinh.maHocSinh,
-                thongTinMon["HK1"]
-            )
-
-            diemHK2 = tinhDiemHocKy(
-                hocSinh.maHocSinh,
-                thongTinMon["HK2"]
-            )
-
-            # Chỉ tính điểm năm khi có đủ hai học kỳ.
-            if diemHK1 is not None and diemHK2 is not None:
-
-                diemNam = (
-                    diemHK1 + 2 * diemHK2
-                ) / 3
-
-                diemNam = round(diemNam, 2)
-                dsDiemNam.append(diemNam)
-
-            else:
-                diemNam = None
-
-            diemTheoMon[maMon] = diemNam
-
-        # Tính điểm trung bình chung của học sinh.
-        dtbChung = (
-            round(
-                sum(dsDiemNam) / len(dsDiemNam),
-                2
-            )
-            if dsDiemNam else None
-        )
-
-        ketQuaHocSinh.append({
-            "maHocSinh": hocSinh.maHocSinh,
-            "hoTen": hocSinh.hoTen,
-            "diemTheoMon": diemTheoMon,
-            "dtbChung": dtbChung
+        ketQua.append({
+            "maHocSinh": hs.maHocSinh,
+            "hoTen": hs.hoTen,
+            "diem15P": diemHS["diem15P"],
+            "diem1T": diemHS["diem1T"],
+            "diemThi": diemHS["diemThi"]
         })
 
-    # Tính điểm trung bình từng môn của cả lớp.
-    dtbToanLopTheoMon = {}
+    return ketQua
 
-    for maMon in phanCongTheoMon:
 
-        dsDiemMon = [
-            hs["diemTheoMon"][maMon]
-            for hs in ketQuaHocSinh
-            if hs["diemTheoMon"][maMon] is not None
-        ]
+# ==============================
+# LƯU TOÀN BỘ ĐIỂM HỌC SINH
+# ==============================
 
-        dtbToanLopTheoMon[maMon] = (
-            round(
-                sum(dsDiemMon) / len(dsDiemMon),
-                2
+
+def luuDiemHocSinh(maPhanCong, dsDiem):
+    try:
+        # 1. Kiểm tra phân công giảng dạy
+        phanCong = PhanCongGiangDay.query.filter_by(
+            maPhanCong=maPhanCong
+        ).first()
+
+        if not phanCong:
+            return False, "Không tìm thấy phân công giảng dạy."
+
+        # 2. Kiểm tra danh sách điểm gửi lên
+        if not isinstance(dsDiem, list) or not dsDiem:
+            return False, "Danh sách điểm không hợp lệ."
+
+        # 3. Lấy học sinh thuộc lớp được phân công
+        dsHocSinh = HocSinh.query.filter_by(
+            maLopHoc=phanCong.maLopHoc
+        ).all()
+
+        if not dsHocSinh:
+            return False, "Lớp học chưa có học sinh."
+
+        dsMaHocSinh = {
+            hs.maHocSinh for hs in dsHocSinh
+        }
+
+        dsDiemMoi = []
+        dsMaDaXuLy = set()
+
+        # 4. Kiểm tra toàn bộ dữ liệu trước khi xóa điểm cũ
+        for item in dsDiem:
+
+            if not isinstance(item, dict):
+                return False, "Dữ liệu học sinh không hợp lệ."
+
+            maHocSinh = item.get("maHocSinh")
+
+            if maHocSinh not in dsMaHocSinh:
+                return False, (
+                    f"Học sinh {maHocSinh} không thuộc lớp được phân công."
+                )
+
+            if maHocSinh in dsMaDaXuLy:
+                return False, (
+                    f"Học sinh {maHocSinh} bị gửi dữ liệu trùng."
+                )
+
+            dsMaDaXuLy.add(maHocSinh)
+
+            diem15P = item.get("15P", [])
+            diem1T = item.get("1T", [])
+            diemThi = item.get("THI", [])
+
+            if not isinstance(diem15P, list):
+                return False, "Danh sách điểm 15 phút không hợp lệ."
+
+            if not isinstance(diem1T, list):
+                return False, "Danh sách điểm một tiết không hợp lệ."
+
+            if not isinstance(diemThi, list):
+                return False, "Danh sách điểm thi không hợp lệ."
+
+            # Bỏ các ô điểm chưa nhập
+            diem15P = [
+                x for x in diem15P
+                if x is not None and str(x).strip() != ""
+            ]
+
+            diem1T = [
+                x for x in diem1T
+                if x is not None and str(x).strip() != ""
+            ]
+
+            diemThi = [
+                x for x in diemThi
+                if x is not None and str(x).strip() != ""
+            ]
+
+            # 5. Kiểm tra số lượng cột điểm
+            if not 1 <= len(diem15P) <= 5:
+                return False, (
+                    f"Học sinh {maHocSinh} phải có từ 1 đến 5 điểm 15 phút."
+                )
+
+            if not 1 <= len(diem1T) <= 3:
+                return False, (
+                    f"Học sinh {maHocSinh} phải có từ 1 đến 3 điểm một tiết."
+                )
+
+            if len(diemThi) != 1:
+                return False, (
+                    f"Học sinh {maHocSinh} phải có đúng 1 điểm thi."
+                )
+
+            # 6. Kiểm tra và tạo dữ liệu điểm
+            cacLoaiDiem = [
+                ("15P", diem15P, 1),
+                ("1T", diem1T, 2),
+                ("THI", diemThi, 3)
+            ]
+
+            for loaiDiem, danhSach, heSo in cacLoaiDiem:
+
+                for giaTri in danhSach:
+
+                    try:
+                        giaTri = float(giaTri)
+                    except (TypeError, ValueError):
+                        return False, "Dữ liệu điểm không hợp lệ."
+
+                    if not 0 <= giaTri <= 10:
+                        return False, "Điểm phải nằm trong khoảng 0 đến 10."
+
+                    dsDiemMoi.append(
+                        Diem(
+                            maDiem=f"DIEM{uuid.uuid4().hex[:8].upper()}",
+                            maHocSinh=maHocSinh,
+                            maPhanCong=maPhanCong,
+                            loaiDiem=loaiDiem,
+                            giaTri=giaTri,
+                            heSo=heSo,
+                            ngayNhap=date.today()
+                        )
+                    )
+
+        # 7. Kiểm tra đã gửi đủ học sinh trong lớp
+        if dsMaDaXuLy != dsMaHocSinh:
+            return False, "Danh sách học sinh gửi lên chưa đầy đủ."
+
+        # 8. Xóa điểm cũ của phân công hiện tại
+        Diem.query.filter_by(
+            maPhanCong=maPhanCong
+        ).delete(synchronize_session=False)
+
+        # 9. Lưu điểm mới
+        db.session.add_all(dsDiemMoi)
+
+        db.session.commit()
+
+        return True, "Lưu điểm toàn bộ học sinh thành công."
+
+    except Exception as e:
+        db.session.rollback()
+        return False, f"Lỗi lưu điểm: {str(e)}"
+
+
+
+# ==============================
+# BÁO CÁO ĐIỂM TRUNG BÌNH LỚP
+# ==============================
+
+def layBaoCaoDiemTrungBinhLop(
+    maLopHoc,
+    maMonHoc=None,
+    hocKy=None,
+    namHoc=None
+):
+
+    try:
+        # Lấy toàn bộ học sinh trong lớp
+        dsHocSinh = (
+            HocSinh.query
+            .filter_by(maLopHoc=maLopHoc)
+            .order_by(HocSinh.hoTen.asc())
+            .all()
+        )
+
+        # Lấy các phân công phù hợp với lớp, môn, học kỳ, năm học
+        queryPhanCong = PhanCongGiangDay.query.filter_by(
+            maLopHoc=maLopHoc
+        )
+
+        if maMonHoc:
+            queryPhanCong = queryPhanCong.filter_by(
+                maMonHoc=maMonHoc
             )
-            if dsDiemMon else None
+
+        if hocKy:
+            queryPhanCong = queryPhanCong.filter_by(
+                hocKy=int(hocKy)
+            )
+
+        if namHoc:
+            queryPhanCong = queryPhanCong.filter_by(
+                namHoc=namHoc
+            )
+
+        dsPhanCong = queryPhanCong.all()
+
+        ketQua = []
+
+        for hs in dsHocSinh:
+
+            dsDiemTrungBinhMon = []
+
+            # Tính điểm trung bình từng phân công (môn học)
+            for pc in dsPhanCong:
+
+                dsDiem = Diem.query.filter_by(
+                    maHocSinh=hs.maHocSinh,
+                    maPhanCong=pc.maPhanCong
+                ).all()
+
+                if not dsDiem:
+                    continue
+
+                tongDiem = sum(
+                    diem.giaTri * diem.heSo
+                    for diem in dsDiem
+                )
+
+                tongHeSo = sum(
+                    diem.heSo
+                    for diem in dsDiem
+                )
+
+                if tongHeSo > 0:
+                    diemTrungBinhMon = tongDiem / tongHeSo
+                    dsDiemTrungBinhMon.append(
+                        diemTrungBinhMon
+                    )
+
+            # Điểm trung bình học kỳ là trung bình
+            # các điểm trung bình môn đã có
+            if dsDiemTrungBinhMon:
+                diemTrungBinh = round(
+                    sum(dsDiemTrungBinhMon)
+                    / len(dsDiemTrungBinhMon),
+                    2
+                )
+            else:
+                diemTrungBinh = None
+
+            ketQua.append({
+                "maHocSinh": hs.maHocSinh,
+                "hoTen": hs.hoTen,
+                "diemTrungBinh": diemTrungBinh
+            })
+
+        return ketQua
+
+    except Exception as e:
+        print(f"Lỗi lấy báo cáo điểm: {e}")
+        return []
+
+
+
+# ==========================================
+# LẬP BÁO CÁO TỔNG KẾT MÔN HỌC
+# ==========================================
+
+def lapBaoCaoTongKetMonHoc(maNamHoc, maMonHoc):
+    try:
+        quyDinh = layQuyDinh()
+        diemQuaMon = float(quyDinh.get("diemQuaMon", 5))
+
+        # Lấy tên năm học từ mã năm học
+        namHoc = NamHoc.query.filter_by(
+            maNamHoc=maNamHoc
+        ).first()
+
+        if not namHoc:
+            return None
+
+        tenNamHoc = namHoc.tenNamHoc
+
+        query = (
+            db.session.query(
+                HocSinh.maHocSinh,
+                HocSinh.hoTen,
+                LopHoc.tenLop,
+                func.sum(
+                    Diem.giaTri * Diem.heSo
+                ).label("tongDiem"),
+                func.sum(Diem.heSo).label("tongHeSo")
+            )
+            .join(
+                LopHoc,
+                HocSinh.maLopHoc == LopHoc.maLopHoc
+            )
+            .join(
+                PhanCongGiangDay,
+                (PhanCongGiangDay.maLopHoc == LopHoc.maLopHoc)
+                & (PhanCongGiangDay.maMonHoc == maMonHoc)
+                & (PhanCongGiangDay.namHoc == tenNamHoc)
+            )
+            .outerjoin(
+                Diem,
+                (Diem.maHocSinh == HocSinh.maHocSinh)
+                & (Diem.maPhanCong == PhanCongGiangDay.maPhanCong)
+            )
+            .filter(
+                LopHoc.maNamHoc == maNamHoc
+            )
+            .group_by(
+                HocSinh.maHocSinh,
+                HocSinh.hoTen,
+                LopHoc.tenLop
+            )
+            .order_by(HocSinh.hoTen.asc())
         )
 
-    # Tính điểm trung bình chung toàn lớp.
-    dsDiemChung = [
-        hs["dtbChung"]
-        for hs in ketQuaHocSinh
-        if hs["dtbChung"] is not None
-    ]
+        ketQua = query.all()
+        danhSach = []
 
-    dtbChungToanLop = (
-        round(
-            sum(dsDiemChung) / len(dsDiemChung),
-            2
+        for item in ketQua:
+            diemTrungBinh = None
+
+            if item.tongHeSo and item.tongHeSo > 0:
+                diemTrungBinh = round(
+                    float(item.tongDiem / item.tongHeSo), 2
+                )
+
+            if diemTrungBinh is None:
+                ketQuaHocTap = "Chưa có điểm"
+            elif diemTrungBinh >= diemQuaMon:
+                ketQuaHocTap = "Đạt"
+            else:
+                ketQuaHocTap = "Chưa đạt"
+
+            danhSach.append({
+                "maHocSinh": item.maHocSinh,
+                "hoTen": item.hoTen,
+                "tenLop": item.tenLop,
+                "diemTrungBinh": diemTrungBinh,
+                "ketQua": ketQuaHocTap
+            })
+
+        tongHocSinh = len(danhSach)
+
+        soHocSinhDat = sum(
+            1 for hs in danhSach if hs["ketQua"] == "Đạt"
         )
-        if dsDiemChung else None
-    )
 
-    return {
-        "tenLop": lopHoc.tenLop,
-        "namHoc": namHoc,
+        soHocSinhChuaDat = sum(
+            1 for hs in danhSach if hs["ketQua"] == "Chưa đạt"
+        )
 
-        "dsMonHoc": [
-            {
-                "maMonHoc": maMon,
-                "tenMonHoc": thongTin["tenMonHoc"]
-            }
-            for maMon, thongTin in phanCongTheoMon.items()
-        ],
+        soHocSinhChuaCoDiem = sum(
+            1 for hs in danhSach if hs["ketQua"] == "Chưa có điểm"
+        )
 
-        "dsHocSinh": ketQuaHocSinh,
+        soHocSinhCoDiem = tongHocSinh - soHocSinhChuaCoDiem
 
-        "dtbToanLopTheoMon": dtbToanLopTheoMon,
+        tyLeDat = (
+            round(soHocSinhDat / soHocSinhCoDiem * 100, 2)
+            if soHocSinhCoDiem > 0 else 0
+        )
 
-        "dtbChungToanLop": dtbChungToanLop
+        return {
+            "danhSach": danhSach,
+            "tongHocSinh": tongHocSinh,
+            "soHocSinhDat": soHocSinhDat,
+            "soHocSinhChuaDat": soHocSinhChuaDat,
+            "soHocSinhChuaCoDiem": soHocSinhChuaCoDiem,
+            "tyLeDat": tyLeDat,
+            "diemQuaMon": diemQuaMon
+        }
 
-    }, None
+    except Exception as e:
+        print(f"Lỗi lập báo cáo tổng kết môn học: {e}")
+        return None
+
+# ============================================
+# QUẢN LÝ BÁO CÁO TỔNG KẾT MÔN HỌC
+# ============================================
+
+def luuBaoCaoTongKetMonHoc(maNamHoc, maMonHoc, duLieuBaoCao):
+    try:
+        if not duLieuBaoCao:
+            return False, "Không có dữ liệu để lưu báo cáo."
+
+        baoCao = BaoCaoTongKetMonHoc(
+            maBaoCao=f"BC{uuid.uuid4().hex[:8].upper()}",
+            maNamHoc=maNamHoc,
+            maMonHoc=maMonHoc,
+            ngayLap=date.today(),
+            duLieuBaoCao=json.dumps(
+                duLieuBaoCao,
+                ensure_ascii=False
+            )
+        )
+
+        db.session.add(baoCao)
+        db.session.commit()
+
+        return True, "Lưu báo cáo thành công."
+
+    except Exception as e:
+        db.session.rollback()
+        print(f"Lỗi lưu báo cáo: {e}")
+        return False, f"Lỗi lưu báo cáo: {str(e)}"
+
+
+def layDanhSachBaoCaoTongKetMonHoc():
+    try:
+        return BaoCaoTongKetMonHoc.query.order_by(
+            BaoCaoTongKetMonHoc.ngayLap.desc()
+        ).all()
+
+    except Exception as e:
+        print(f"Lỗi lấy danh sách báo cáo: {e}")
+        return []
+
+
+def layBaoCaoTongKetMonHocTheoMa(maBaoCao):
+    try:
+        if not maBaoCao:
+            return None
+
+        baoCao = BaoCaoTongKetMonHoc.query.filter_by(
+            maBaoCao=maBaoCao
+        ).first()
+
+        if not baoCao:
+            return None
+
+        duLieu = json.loads(baoCao.duLieuBaoCao)
+
+        return {
+            "thongTin": baoCao,
+            "duLieu": duLieu
+        }
+
+    except Exception as e:
+        print(f"Lỗi đọc dữ liệu báo cáo: {e}")
+        return None

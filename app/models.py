@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, ForeignKey, Date
+from sqlalchemy import Column, Integer, String, Float, ForeignKey, Date,Text
 from sqlalchemy.orm import relationship
 from app import db  
 from flask_login import UserMixin
@@ -200,6 +200,29 @@ class Diem(db.Model):
     heSo = Column(Float, nullable=False)
     ngayNhap = Column(Date, nullable=True)
 
+class BaoCaoTongKetMonHoc(db.Model):
+    __tablename__ = 'BaoCaoTongKetMonHoc'
 
+    maBaoCao = Column(String(20), primary_key=True)
+
+    maNamHoc = Column(
+        String(20),
+        ForeignKey('NamHoc.maNamHoc'),
+        nullable=False
+    )
+
+    maMonHoc = Column(
+        String(20),
+        ForeignKey('MonHoc.maMonHoc'),
+        nullable=False
+    )
+
+    ngayLap = Column(Date, nullable=False)
+
+    # Lưu toàn bộ kết quả báo cáo dưới dạng chuỗi JSON
+    duLieuBaoCao = Column(Text, nullable=False)
+
+    namHocObj = relationship('NamHoc')
+    monHocObj = relationship('MonHoc')
 if __name__ == '__main__':
     db.create_all()

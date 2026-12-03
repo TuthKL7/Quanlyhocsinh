@@ -158,10 +158,12 @@ function showPage(page, title) {
 
         if (dashboard) {
             dashboard.classList.add("active");
+            dashboard.style.display = "block";
         }
 
         if (otherPage) {
             otherPage.classList.remove("active");
+            otherPage.style.display = "none";
         }
 
         return;
@@ -174,10 +176,12 @@ function showPage(page, title) {
 
     if (dashboard) {
         dashboard.classList.remove("active");
+        dashboard.style.display = "none";
     }
 
     if (otherPage) {
         otherPage.classList.add("active");
+        otherPage.style.display = "block";
     }
 
 
@@ -329,8 +333,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 menuGroup.classList.add("open");
             }
 
+        } else {
+            showPage("dashboard", "Tổng quan");
         }
 
+    } else {
+        showPage("dashboard", "Tổng quan");
     }
 
 });

@@ -604,3 +604,41 @@ body {
     background: #26374a;
     color: white;
 }
+/* =====================================
+   FORM LẬP BÁO CÁO
+===================================== */
+
+#report-create-content .content-card form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+#report-create-content .content-card label {
+    display: block;
+    margin: 8px 0 4px;
+    font-weight: 600;
+}
+
+#report-create-content .content-card select {
+    display: block;
+    width: 300px;
+    height: 40px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    border: 1px solid #cbd2da;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #263445;
+    font-size: 14px;
+}
+
+#report-create-content .content-card select:focus {
+    outline: none;
+    border-color: #2878df;
+}
+
+#report-create-content .content-card button {
+    margin-top: 8px;
+}

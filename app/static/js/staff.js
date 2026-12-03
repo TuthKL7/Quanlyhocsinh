@@ -2,6 +2,21 @@
 const menuLinks = document.querySelectorAll(".sidebar-menu [data-page]");
 const pageSections = document.querySelectorAll(".page-section");
 
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get("lop") || urlParams.get("hoTen")) {
+    const searchSection = document.getElementById("btn-search-student")?.closest(".page-section");
+    if (searchSection) {
+        menuLinks.forEach(item => item.classList.remove("active"));
+        pageSections.forEach(section => section.classList.remove("active"));
+        searchSection.classList.add("active");
+
+        const matchingLink = document.querySelector(`.sidebar-menu [data-page="${searchSection.id}"]`);
+        if (matchingLink) matchingLink.classList.add("active");
+    }
+
+    window.history.replaceState(null, "", "/staff");
+}
+
 menuLinks.forEach(link => {
     link.addEventListener("click", function (event) {
         event.preventDefault();
@@ -47,8 +62,6 @@ function calculateAge(dobString) {
 
 // 1. Tiếp nhận học sinh (kiểm tra tuổi từ 15 đến 20)
 document.getElementById("form-student-intake")?.addEventListener("submit", function (event) {
-    event.preventDefault();
-
     const fullname = document.getElementById("intake-fullname").value.trim();
     const gender = document.getElementById("intake-gender").value;
     const dob = document.getElementById("intake-dob").value;
@@ -57,65 +70,45 @@ document.getElementById("form-student-intake")?.addEventListener("submit", funct
     const email = document.getElementById("intake-email").value.trim();
 
     if (!fullname || !gender || !dob || !address || !phone || !email) {
+        event.preventDefault();
         showFeedback("intake-feedback", "Vui lòng nhập đầy đủ thông tin Hồ sơ học sinh.", true);
         return;
     }
 
     const age = calculateAge(dob);
     if (age === null || age < 15 || age > 20) {
+        event.preventDefault();
         showFeedback(
             "intake-feedback",
             "Quy định: học sinh tiếp nhận phải có độ tuổi từ 15 đến 20 tuổi.",
             true
         );
-        return;
     }
-
-    showFeedback("intake-feedback", `Đã tiếp nhận hồ sơ học sinh: ${fullname} (${age} tuổi).`, false);
 });
 
-// 2. Lập danh sách lớp & cập nhật nhãn Lớp / Sĩ số
-document.getElementById("btn-build-class-list")?.addEventListener("click", function () {
-    const selectedClass = document.getElementById("class-list-select").value;
-    const classNameEl = document.getElementById("report-class-name");
-
-    if (classNameEl) {
-        classNameEl.textContent = `Lớp: ${selectedClass || ""}`;
-    }
-
-    showFeedback(
-        "class-list-feedback",
-        selectedClass
-            ? `Đã lập danh sách lớp ${selectedClass} (tối đa 40 học sinh).`
-            : "Vui lòng chọn lớp học để lập danh sách.",
-        !selectedClass
-    );
-});
-
-// 3. Tra cứu học sinh
+// 2. Tra cứu học sinh
 document.getElementById("btn-search-student")?.addEventListener("click", function () {
-    const classVal = document.getElementById("lookup-student-class").value;
-    const keyword = document.getElementById("lookup-student-keyword").value.trim();
+    const classVal = document.getElementById("lookup-student-class")?.value.trim() || "";
+    const hoTen = document.getElementById("lookup-student-keyword")?.value.trim() || "";
 
-    const parts = [];
-    if (classVal) parts.push(`lớp ${classVal}`);
-    if (keyword) parts.push(`từ khóa "${keyword}"`);
+    const params = new URLSearchParams();
+    if (classVal) params.set("lop", classVal);
+    if (hoTen) params.set("hoTen", hoTen);
 
-    showFeedback(
-        "lookup-student-feedback",
-        parts.length ? `Đang tra cứu học sinh theo ${parts.join(", ")}.` : "Đang hiển thị danh sách học sinh.",
-        false
-    );
+    window.location.href = `/staff?${params.toString()}`;
 });
 
 document.getElementById("btn-clear-search-student")?.addEventListener("click", function () {
-    document.getElementById("lookup-student-class").value = "";
-    document.getElementById("lookup-student-keyword").value = "";
-    const feedback = document.getElementById("lookup-student-feedback");
-    if (feedback) feedback.style.display = "none";
+    const classSelect = document.getElementById("lookup-student-class");
+    const keywordInput = document.getElementById("lookup-student-keyword");
+    if (classSelect) classSelect.value = "";
+    if (keywordInput) keywordInput.value = "";
+
+    window.location.href = "/staff"; // đổi đúng id section Tra cứu nếu khác
 });
 
-// 4. Phân công giảng dạy
+
+// 3. Phân công giảng dạy
 document.getElementById("form-teaching-assignment")?.addEventListener("submit", function (event) {
     event.preventDefault();
 
@@ -131,23 +124,20 @@ document.getElementById("form-teaching-assignment")?.addEventListener("submit", 
     showFeedback("assignment-feedback", `Đã lưu phân công: ${teacherVal} - ${subjectVal} - Lớp ${classVal}.`, false);
 });
 
-// 5. Tạo lớp học (quy định 3 khối 10, 11, 12; tối đa 40 học sinh/lớp)
+// 4. Tạo lớp học (quy định 3 khối 10, 11, 12; tối đa 40 học sinh/lớp)
 document.getElementById("form-create-class")?.addEventListener("submit", function (event) {
-    event.preventDefault();
-
     const gradeVal = document.getElementById("class-grade").value;
     const className = document.getElementById("class-name").value.trim();
     const maxSize = parseInt(document.getElementById("class-max-size").value, 10);
 
     if (!gradeVal || !className) {
+        event.preventDefault();
         showFeedback("create-class-feedback", "Vui lòng chọn Khối lớp (10, 11, 12) và nhập Tên lớp.", true);
         return;
     }
 
     if (!Number.isFinite(maxSize) || maxSize < 1 || maxSize > 40) {
+        event.preventDefault();
         showFeedback("create-class-feedback", "Quy định: sĩ số tối đa của mỗi lớp không quá 40 học sinh.", true);
-        return;
     }
-
-    showFeedback("create-class-feedback", `Đã tạo lớp ${className} (Khối ${gradeVal}, sĩ số tối đa ${maxSize}).`, false);
 });
