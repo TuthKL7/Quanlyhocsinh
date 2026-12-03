@@ -2,36 +2,34 @@
 const menuLinks = document.querySelectorAll(".sidebar-menu [data-page]");
 const pageSections = document.querySelectorAll(".page-section");
 
+function openStaffPage(pageId) {
+    const targetSection = document.getElementById(pageId);
+    const activePageId = targetSection ? pageId : "dashboard";
+
+    menuLinks.forEach(item => {
+        item.classList.toggle("active", item.dataset.page === activePageId);
+    });
+
+    pageSections.forEach(section => {
+        section.classList.toggle("active", section.id === activePageId);
+    });
+}
+
 const urlParams = new URLSearchParams(window.location.search);
-if (urlParams.get("lop") || urlParams.get("hoTen")) {
-    const searchSection = document.getElementById("btn-search-student")?.closest(".page-section");
-    if (searchSection) {
-        menuLinks.forEach(item => item.classList.remove("active"));
-        pageSections.forEach(section => section.classList.remove("active"));
-        searchSection.classList.add("active");
-
-        const matchingLink = document.querySelector(`.sidebar-menu [data-page="${searchSection.id}"]`);
-        if (matchingLink) matchingLink.classList.add("active");
-    }
-
+if (urlParams.get("lop") || urlParams.get("hoTen") || urlParams.get("page") === "student-lookup") {
+    openStaffPage("student-lookup");
     window.history.replaceState(null, "", "/staff");
+} else if (urlParams.get("page")) {
+    openStaffPage(urlParams.get("page"));
+    window.history.replaceState(null, "", "/staff");
+} else if (document.getElementById("create-class-flash")) {
+    openStaffPage("create-class");
 }
 
 menuLinks.forEach(link => {
     link.addEventListener("click", function (event) {
         event.preventDefault();
-
-        const pageId = this.dataset.page;
-
-        menuLinks.forEach(item => item.classList.remove("active"));
-        this.classList.add("active");
-
-        pageSections.forEach(section => section.classList.remove("active"));
-
-        const targetSection = document.getElementById(pageId);
-        if (targetSection) {
-            targetSection.classList.add("active");
-        }
+        openStaffPage(this.dataset.page);
     });
 });
 
@@ -95,7 +93,8 @@ document.getElementById("btn-search-student")?.addEventListener("click", functio
     if (classVal) params.set("lop", classVal);
     if (hoTen) params.set("hoTen", hoTen);
 
-    window.location.href = `/staff?${params.toString()}`;
+    const queryString = params.toString();
+    window.location.href = queryString ? `/staff?${queryString}` : "/staff";
 });
 
 document.getElementById("btn-clear-search-student")?.addEventListener("click", function () {
@@ -104,9 +103,8 @@ document.getElementById("btn-clear-search-student")?.addEventListener("click", f
     if (classSelect) classSelect.value = "";
     if (keywordInput) keywordInput.value = "";
 
-    window.location.href = "/staff"; // đổi đúng id section Tra cứu nếu khác
+    window.location.href = "/staff";
 });
-
 
 // 3. Phân công giảng dạy
 document.getElementById("form-teaching-assignment")?.addEventListener("submit", function (event) {

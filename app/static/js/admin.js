@@ -1,18 +1,25 @@
-
 // ============================================
-// 1. XỬ LÝ MỞ VÀ ĐÓNG MENU CON
+// 1. XỬ LÝ MỞ VÀ ĐÓNG MENU CON + MŨI TÊN
 // ============================================
 
 const menuToggles = document.querySelectorAll(".menu-toggle");
 
-menuToggles.forEach(button => {
-    button.addEventListener("click", function () {
-        const group = this.parentElement;
+function syncGroupArrow(group) {
+  if (!group) return;
+  const isOpen = group.classList.contains("open");
+  const toggle = group.querySelector(".menu-toggle");
+  if (toggle) {
+    toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  }
+}
 
-        group.classList.toggle("open");
-    });
+menuToggles.forEach((button) => {
+  button.addEventListener("click", function () {
+    const group = this.parentElement;
+    group.classList.toggle("open");
+    syncGroupArrow(group);
+  });
 });
-
 
 // ============================================
 // 2. LẤY CÁC KHU VỰC NỘI DUNG
@@ -25,320 +32,183 @@ const sectionTitle = document.getElementById("section-title");
 const sectionDescription = document.getElementById("section-description");
 const sectionName = document.getElementById("section-name");
 
-const otherPageContent = document.getElementById("other-page-content");
-
+const accountInfoPage = document.getElementById("account-info-content");
 
 // Các trang quản lý môn học
 const subjectPages = {
-    "subject-list": document.getElementById("subject-list-content"),
-    "subject-add": document.getElementById("subject-add-content"),
-    "subject-update": document.getElementById("subject-update-content"),
-    "subject-delete": document.getElementById("subject-delete-content"),
-    "subject-search": document.getElementById("subject-search-content")
+  "subject-list": document.getElementById("subject-list-content"),
+  "subject-add": document.getElementById("subject-add-content"),
+  "subject-update": document.getElementById("subject-update-content"),
+  "subject-delete": document.getElementById("subject-delete-content"),
+  "subject-search": document.getElementById("subject-search-content"),
 };
-
 
 // Các trang quản lý năm học
 const yearPages = {
-    "year-list": document.getElementById("year-list-content"),
-    "year-add": document.getElementById("year-add-content"),
-    "year-update": document.getElementById("year-update-content"),
-    "year-delete": document.getElementById("year-delete-content"),
-    "year-search": document.getElementById("year-search-content"),
-    "year-current": document.getElementById("year-current-content")
+  "year-list": document.getElementById("year-list-content"),
+  "year-add": document.getElementById("year-add-content"),
+  "year-update": document.getElementById("year-update-content"),
+  "year-delete": document.getElementById("year-delete-content"),
+  "year-search": document.getElementById("year-search-content"),
+  "year-current": document.getElementById("year-current-content"),
 };
 
-
-// Các trang quản lý tài khoản
+// Các trang quản lý tài khoản (đã xóa mục khóa/mở khóa)
 const accountPages = {
-    "account-list": document.getElementById("account-list-content"),
-    "account-teacher": document.getElementById("account-teacher-content"),
-    "account-staff": document.getElementById("account-staff-content"),
-    "account-update": document.getElementById("account-update-content"),
-    "account-delete": document.getElementById("account-delete-content"),
-    "account-search": document.getElementById("account-search-content"),
-    "account-lock": document.getElementById("account-lock-content")
+  "account-list": document.getElementById("account-list-content"),
+  "account-teacher": document.getElementById("account-teacher-content"),
+  "account-staff": document.getElementById("account-staff-content"),
+  "account-update": document.getElementById("account-update-content"),
+  "account-delete": document.getElementById("account-delete-content"),
+  "account-search": document.getElementById("account-search-content"),
 };
-
 
 // Các trang cài đặt quy định
 const rulePages = {
-    "rule-min": document.getElementById("rule-min-content"),
-    "rule-max": document.getElementById("rule-max-content"),
-    "rule-size": document.getElementById("rule-size-content")
+  "rule-min": document.getElementById("rule-min-content"),
+  "rule-max": document.getElementById("rule-max-content"),
+  "rule-size": document.getElementById("rule-size-content"),
 };
-
 
 // Các trang báo cáo tổng kết môn học
 const reportPages = {
-    "report-create": document.getElementById("report-create-content"),
-    "report-list": document.getElementById("report-list-content"),
-    "report-export": document.getElementById("report-export-content")
+  "report-create": document.getElementById("report-create-content"),
+  "report-list": document.getElementById("report-list-content"),
+  "report-export": document.getElementById("report-export-content"),
 };
 
+const pageMap = {
+  ...subjectPages,
+  ...yearPages,
+  ...accountPages,
+  ...rulePages,
+  ...reportPages,
+  "account-info": accountInfoPage,
+};
 
 // ============================================
 // 3. HÀM ẨN TẤT CẢ NỘI DUNG CHỨC NĂNG
 // ============================================
 
 function hideAllContent() {
-
-    // Ẩn các trang quản lý môn học
-    Object.values(subjectPages).forEach(content => {
-        if (content) {
-            content.style.display = "none";
-        }
-    });
-
-    // Ẩn các trang quản lý năm học
-    Object.values(yearPages).forEach(content => {
-        if (content) {
-            content.style.display = "none";
-        }
-    });
-
-    // Ẩn các trang quản lý tài khoản
-    Object.values(accountPages).forEach(content => {
-        if (content) {
-            content.style.display = "none";
-        }
-    });
-
-    // Ẩn các trang cài đặt quy định
-    Object.values(rulePages).forEach(content => {
-        if (content) {
-            content.style.display = "none";
-        }
-    });
-
-    // Ẩn các trang báo cáo
-    Object.values(reportPages).forEach(content => {
-        if (content) {
-            content.style.display = "none";
-        }
-    });
-
-    // Ẩn nội dung chức năng chung
-    if (otherPageContent) {
-        otherPageContent.style.display = "none";
+  Object.values(pageMap).forEach((content) => {
+    if (content) {
+      content.style.display = "none";
     }
+  });
 }
-
 
 // ============================================
 // 4. HÀM CHUYỂN TRANG
 // ============================================
 
 function showPage(page, title) {
+  const targetContent = pageMap[page];
 
-    // Xóa trạng thái active của tất cả menu
-    document.querySelectorAll("[data-page]").forEach(item => {
-        item.classList.remove("active");
-    });
+  // Nếu mã page không hợp lệ thì về dashboard
+  if (page !== "dashboard" && !targetContent) {
+    page = "dashboard";
+  }
 
-    // Tìm menu được chọn
-    const selectedMenu = document.querySelector(
-        `[data-page="${page}"]`
-    );
+  // Xóa trạng thái active của tất cả menu
+  document.querySelectorAll("[data-page]").forEach((item) => {
+    item.classList.remove("active");
+  });
 
-    // Đánh dấu menu đang được chọn
-    if (selectedMenu) {
-        selectedMenu.classList.add("active");
+  // Tìm menu được chọn
+  const selectedMenu = document.querySelector(`[data-page="${page}"]`);
+  if (selectedMenu) {
+    selectedMenu.classList.add("active");
+    const menuGroup = selectedMenu.closest(".menu-group");
+    if (menuGroup) {
+      menuGroup.classList.add("open");
+      syncGroupArrow(menuGroup);
     }
+  }
 
-    // Ẩn toàn bộ nội dung cũ
-    hideAllContent();
+  // Ẩn toàn bộ nội dung cũ
+  hideAllContent();
 
-
-    // ========================================
-    // 4.1. HIỂN THỊ TRANG TỔNG QUAN
-    // ========================================
-
-    if (page === "dashboard") {
-
-        if (dashboard) {
-            dashboard.classList.add("active");
-            dashboard.style.display = "block";
-        }
-
-        if (otherPage) {
-            otherPage.classList.remove("active");
-            otherPage.style.display = "none";
-        }
-
-        return;
-    }
-
-
-    // ========================================
-    // 4.2. HIỂN THỊ CÁC TRANG CHỨC NĂNG
-    // ========================================
-
+  // Hiển thị trang tổng quan
+  if (page === "dashboard") {
     if (dashboard) {
-        dashboard.classList.remove("active");
-        dashboard.style.display = "none";
+      dashboard.classList.add("active");
+      dashboard.style.display = "block";
     }
-
     if (otherPage) {
-        otherPage.classList.add("active");
-        otherPage.style.display = "block";
+      otherPage.classList.remove("active");
+      otherPage.style.display = "none";
     }
+    return;
+  }
 
+  // Hiển thị khu vực chức năng
+  if (dashboard) {
+    dashboard.classList.remove("active");
+    dashboard.style.display = "none";
+  }
+  if (otherPage) {
+    otherPage.classList.add("active");
+    otherPage.style.display = "block";
+  }
 
-    // Cập nhật tiêu đề trang
-    if (sectionTitle) {
-        sectionTitle.textContent = title;
-    }
+  const resolvedTitle =
+    title || (selectedMenu ? selectedMenu.textContent.trim() : "");
 
-    if (sectionDescription) {
-        sectionDescription.textContent =
-            "Khu vực chức năng: " + title;
-    }
+  if (sectionTitle && resolvedTitle) {
+    sectionTitle.textContent = resolvedTitle;
+  }
+  if (sectionDescription && resolvedTitle) {
+    sectionDescription.textContent = "Khu vực chức năng: " + resolvedTitle;
+  }
+  if (sectionName && page === "account-info") {
+    sectionName.textContent = resolvedTitle || "Thông tin tài khoản";
+  }
 
-    if (sectionName) {
-        sectionName.textContent = title;
-    }
-
-
-    // ========================================
-    // 5. HIỂN THỊ CÁC CHỨC NĂNG MÔN HỌC
-    // ========================================
-
-    if (subjectPages[page]) {
-
-        subjectPages[page].style.display = "block";
-
-        return;
-    }
-
-
-    // ========================================
-    // 6. HIỂN THỊ CÁC CHỨC NĂNG NĂM HỌC
-    // ========================================
-
-    if (yearPages[page]) {
-
-        yearPages[page].style.display = "block";
-
-        return;
-    }
-
-
-    // ========================================
-    // 7. HIỂN THỊ CÁC CHỨC NĂNG TÀI KHOẢN
-    // ========================================
-
-    if (accountPages[page]) {
-
-        accountPages[page].style.display = "block";
-
-        return;
-    }
-
-
-    // ========================================
-    // 8. HIỂN THỊ CÁC TRANG CÀI ĐẶT QUY ĐỊNH
-    // ========================================
-
-    if (rulePages[page]) {
-
-        rulePages[page].style.display = "block";
-
-        return;
-    }
-
-
-    // ========================================
-    // 9. HIỂN THỊ CÁC TRANG BÁO CÁO
-    // ========================================
-
-    if (reportPages[page]) {
-
-        reportPages[page].style.display = "block";
-
-        return;
-    }
-
-
-    // ========================================
-    // 10. CÁC CHỨC NĂNG KHÁC
-    // ========================================
-
-    if (otherPageContent) {
-        otherPageContent.style.display = "block";
-    }
+  if (targetContent) {
+    targetContent.style.display = "block";
+  }
 }
 
-
 // ============================================
-// 11. XỬ LÝ KHI NHẤN VÀO MENU
+// 5. XỬ LÝ KHI NHẤN VÀO MENU
 // ============================================
 
 const menuItems = document.querySelectorAll("[data-page]");
 
-menuItems.forEach(item => {
+menuItems.forEach((item) => {
+  item.addEventListener("click", function (event) {
+    event.preventDefault();
 
-    item.addEventListener("click", function (event) {
+    const page = this.dataset.page;
+    const title = this.textContent.trim();
 
-        event.preventDefault();
-
-        // Lấy mã trang từ thuộc tính data-page
-        const page = this.dataset.page;
-
-        // Lấy tên chức năng từ nội dung menu
-        const title = this.textContent.trim();
-
-        // Chuyển sang trang được chọn
-        showPage(page, title);
-
-        // Mở menu cha nếu menu được chọn nằm trong menu con
-        const menuGroup = this.closest(".menu-group");
-
-        if (menuGroup) {
-            menuGroup.classList.add("open");
-        }
-
-    });
-
+    showPage(page, title);
+  });
 });
 
-
 // ============================================
-// 12. TỰ ĐỘNG MỞ TRANG THEO URL
+// 6. TỰ ĐỘNG MỞ TRANG THEO URL / THAM SỐ
 // ============================================
 
 document.addEventListener("DOMContentLoaded", function () {
+  const params = new URLSearchParams(window.location.search);
+  let page = params.get("page");
 
-    const params = new URLSearchParams(window.location.search);
+  // Hỗ trợ tự mở trang tìm kiếm tài khoản khi gọi trực tiếp route tìm kiếm
+  if (
+    !page &&
+    (window.location.pathname.includes("timKiemTaiKhoanAdmin") ||
+      params.has("tuKhoaTaiKhoan"))
+  ) {
+    page = "account-search";
+  }
 
-    const page = params.get("page");
-
-    // Nếu URL có tham số page thì mở đúng trang đó
-    if (page) {
-
-        const menuItem = document.querySelector(
-            `[data-page="${page}"]`
-        );
-
-        if (menuItem) {
-
-            const title = menuItem.textContent.trim();
-
-            showPage(page, title);
-
-            // Mở menu cha nếu có
-            const menuGroup = menuItem.closest(".menu-group");
-
-            if (menuGroup) {
-                menuGroup.classList.add("open");
-            }
-
-        } else {
-            showPage("dashboard", "Tổng quan");
-        }
-
-    } else {
-        showPage("dashboard", "Tổng quan");
-    }
-
+  if (page && pageMap[page]) {
+    const menuItem = document.querySelector(`[data-page="${page}"]`);
+    const title = menuItem ? menuItem.textContent.trim() : "";
+    showPage(page, title);
+  } else {
+    showPage("dashboard", "Tổng quan");
+  }
 });

@@ -128,3 +128,281 @@ nav a:hover {
         font-size: 16px;
     }
 }
+
+/* TRANG GIỚI THIỆU VÀ LIÊN HỆ */
+
+.info-page {
+    min-height: calc(100vh - 75px);
+    padding: 60px 8%;
+
+    background: linear-gradient(
+        135deg,
+        #0003b7,
+        #0091ff,
+        #9ac6e3
+    );
+
+    color: white;
+}
+
+/* Trang giới thiệu */
+
+.about-content {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.about-content h2 {
+    font-size: 28px;
+    text-align: left;
+    margin-bottom: 25px;
+}
+
+.about-content > p {
+    font-size: 17px;
+    line-height: 1.9;
+    text-align: left;
+    margin-bottom: 40px;
+}
+
+.about-content h2:nth-of-type(2) {
+    margin-top: 35px;
+    margin-bottom: 20px;
+}
+
+.feature-list {
+    margin-left: 0;
+}
+
+.feature-list p {
+    font-size: 17px;
+    line-height: 2;
+    margin-bottom: 8px;
+}
+
+/* Trang liên hệ */
+
+.contact-content {
+    max-width: 900px;
+    margin: 35px auto;
+}
+
+.contact-content h2 {
+    font-size: 28px;
+    text-align: left;
+    margin-bottom: 30px;
+}
+
+.contact-content p {
+    font-size: 18px;
+    line-height: 2;
+    margin-bottom: 12px;
+    text-align: left;
+}
+
+/* Điện thoại */
+
+@media (max-width: 600px) {
+    .info-page {
+        padding: 35px 6%;
+    }
+
+    .about-content h2,
+    .contact-content h2 {
+        font-size: 23px;
+    }
+
+    .about-content > p,
+    .feature-list p,
+    .contact-content p {
+        font-size: 15px;
+    }
+}
+
+
+/* Menu điều hướng */
+
+nav a {
+    position: relative;
+    text-decoration: none;
+    color: #333;
+    padding: 10px 0;
+    transition: color 0.3s ease;
+}
+
+/* Đường gạch chân */
+
+nav a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+
+    width: 0;
+    height: 3px;
+    background: #007bff;
+    border-radius: 5px;
+
+    transition: width 0.3s ease;
+}
+
+/* Khi rê chuột */
+
+nav a:hover {
+    color: #007bff;
+}
+
+nav a:hover::after {
+    width: 100%;
+}
+
+/* Trang đang được chọn */
+
+nav a.active {
+    color: #007bff;
+}
+
+nav a.active::after {
+    width: 100%;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+    header {
+        height: auto;
+        min-height: 75px;
+        padding: 15px 5%;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    nav {
+        width: 100%;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    nav a::before {
+        width: 15px;
+        height: 15px;
+    }
+
+    .info-page {
+        padding: 35px 6%;
+    }
+
+    .about-content h2,
+    .contact-content h2 {
+        font-size: 21px;
+    }
+
+    .contact-content p {
+        font-size: 16px;
+    }
+}
+
+/* ============================= */
+/* TRANG GIỚI THIỆU VÀ LIÊN HỆ */
+/* ============================= */
+
+.info-page {
+    min-height: calc(100vh - 75px);
+    padding: 60px 20px;
+
+    background: linear-gradient(
+        135deg,
+        #0003b7,
+        #0091ff,
+        #9ac6e3
+    );
+
+    color: white;
+}
+
+/* Nội dung giới thiệu */
+
+.about-content {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.about-content h2 {
+    font-size: 28px;
+    text-align: center;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.about-content > p {
+    font-size: 17px;
+    line-height: 1.9;
+    text-align: justify;
+    margin-bottom: 45px;
+}
+
+.about-content h2:nth-of-type(2) {
+    margin-bottom: 25px;
+}
+
+.feature-list {
+    max-width: 550px;
+    margin: 0 auto;
+}
+
+.feature-list p {
+    font-size: 17px;
+    line-height: 2;
+    margin-bottom: 8px;
+}
+
+/* Nội dung liên hệ */
+
+.contact-content {
+    width: 100%;
+    max-width: 750px;
+    margin: 35px auto;
+}
+
+.contact-content h2 {
+    font-size: 28px;
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.contact-content p {
+    font-size: 18px;
+    line-height: 2;
+    margin-bottom: 12px;
+    text-align: left;
+}
+
+/* Responsive điện thoại */
+
+@media (max-width: 600px) {
+
+    .info-page {
+        padding: 40px 22px;
+    }
+
+    .about-content h2,
+    .contact-content h2 {
+        font-size: 23px;
+    }
+
+    .about-content > p {
+        font-size: 15px;
+    }
+
+    .feature-list p {
+        font-size: 15px;
+    }
+
+    .contact-content p {
+        font-size: 15px;
+        line-height: 1.8;
+        overflow-wrap: anywhere;
+    }
+}

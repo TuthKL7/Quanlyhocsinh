@@ -1,4 +1,3 @@
-
 // ==========================================================
 // 1. KHAI BÁO BIẾN VÀ CẤU HÌNH
 // ==========================================================
@@ -103,15 +102,6 @@ function locDiemHopLe(danhSach) {
 // ==========================================================
 // 3. TÍNH ĐIỂM TRUNG BÌNH
 // ==========================================================
-
-// Công thức:
-// ĐTB = (ĐTB 15P + ĐTB 1T * 2 + Điểm thi * 3) / 6
-//
-// ĐTB 15P: trung bình tất cả điểm 15 phút
-// ĐTB 1T: trung bình tất cả điểm 1 tiết
-// Điểm thi: điểm thi duy nhất
-//
-// Chưa có đủ 3 loại điểm thì chưa tính ĐTB.
 
 function tinhDiemTrungBinh(diem15P, diem1T, diemThi) {
 
@@ -234,9 +224,7 @@ async function taiDanhSachPhanCong() {
             ? result.data
             : [];
 
-        // Đưa dữ liệu vào các bộ lọc
         doDuLieuVaoBoLoc();
-        // Cập nhật thông tin trên biểu mẫu báo cáo
         syncExportAvgYearLabel();
 
         if (danhSachPhanCong.length === 0) {
@@ -306,7 +294,6 @@ function doDuLieuVaoSelect(
         );
     });
 
-    // Giữ lựa chọn cũ nếu vẫn còn hợp lệ
     if (
         giaTriCu &&
         Array.from(select.options).some(
@@ -375,7 +362,6 @@ function doDuLieuVaoBoLoc() {
         ten: item.label
     }));
 
-    // Bộ lọc nhập điểm
     doDuLieuVaoSelect(
         "lookup-class",
         dsLopOptions,
@@ -397,7 +383,6 @@ function doDuLieuVaoBoLoc() {
         "ten"
     );
 
-    // Bộ lọc xuất điểm môn học
     doDuLieuVaoSelect(
         "export-sub-class",
         dsLopOptions,
@@ -419,7 +404,6 @@ function doDuLieuVaoBoLoc() {
         "ten"
     );
 
-    // Bộ lọc điểm trung bình lớp
     doDuLieuVaoSelect(
         "export-avg-class",
         dsLopOptions,
@@ -479,7 +463,6 @@ function timPhanCong(prefix) {
 // 8. TRA CỨU LỚP VÀ LẤY DANH SÁCH HỌC SINH
 // ==========================================================
 
-
 async function timKiemLop() {
 
     hideGradeFeedback();
@@ -536,7 +519,6 @@ async function timKiemLop() {
             ? result.data
             : [];
 
-        // Xác định số cột điểm dựa trên dữ liệu đã lưu
         soCotDiem = {
             "15P": Math.min(
                 5,
@@ -876,7 +858,6 @@ function kiemTraDiemTrenBang() {
 
 async function luuDiem() {
 
-    // Kiểm tra đã chọn phân công chưa
     if (!phanCongDangChon) {
         showGradeFeedback(
             "Vui lòng tra cứu lớp trước khi lưu điểm.",
@@ -885,7 +866,6 @@ async function luuDiem() {
         return;
     }
 
-    // Kiểm tra danh sách học sinh
     if (!danhSachHocSinh.length) {
         showGradeFeedback(
             "Không có học sinh để lưu điểm.",
@@ -894,10 +874,8 @@ async function luuDiem() {
         return;
     }
 
-    // Cập nhật điểm từ các ô nhập trên bảng
     capNhatDuLieuDiemTuBang();
 
-    // Kiểm tra điểm hợp lệ
     if (!kiemTraDiemTrenBang()) {
         showGradeFeedback(
             "Điểm phải nằm trong khoảng từ 0 đến 10.",
@@ -906,7 +884,6 @@ async function luuDiem() {
         return;
     }
 
-    // Chuẩn bị dữ liệu gửi lên Flask
     const dsDiem = danhSachHocSinh.map(hs => ({
         maHocSinh: hs.maHocSinh,
         "15P": hs.diem15P || [],
@@ -914,7 +891,6 @@ async function luuDiem() {
         "THI": hs.diemThi || []
     }));
 
-    // Lấy nút lưu điểm
     const button = document.getElementById("btn-save-grades");
 
     if (!button) {
@@ -945,7 +921,6 @@ async function luuDiem() {
             })
         });
 
-        // Kiểm tra kết quả từ API
         if (!result.success) {
             throw new Error(
                 result.message || "Lưu điểm thất bại."
@@ -973,6 +948,7 @@ async function luuDiem() {
 
     }
 }
+
 
 // ==========================================================
 // 15. TÌM KIẾM HỌC SINH THEO MÃ HOẶC HỌ TÊN
@@ -1006,10 +982,6 @@ function apDungLocHocSinh() {
     });
 }
 
-
-// ==========================================================
-//  KHỞI TẠO TÌM KIẾM HỌC SINH
-// ==========================================================
 
 function khoiTaoTimKiemHocSinh() {
 
@@ -1341,7 +1313,6 @@ function syncExportAvgYearLabel() {
 // 20. HIỂN THỊ BẢNG ĐIỂM TRUNG BÌNH LỚP
 // ==========================================================
 
-
 function renderDiemTrungBinhLop(data) {
 
     const tbody = document.getElementById(
@@ -1352,7 +1323,6 @@ function renderDiemTrungBinhLop(data) {
 
     const dsHocSinh = data.dsHocSinh || [];
 
-    // Hàm định dạng điểm trung bình
     function dinhDangDiem(diem) {
 
         if (
@@ -1372,7 +1342,6 @@ function renderDiemTrungBinhLop(data) {
         return giaTri.toFixed(2);
     }
 
-    // Kiểm tra danh sách học sinh
     if (dsHocSinh.length === 0) {
 
         tbody.innerHTML = `
@@ -1386,7 +1355,6 @@ function renderDiemTrungBinhLop(data) {
         return;
     }
 
-    // Hiển thị danh sách học sinh
     tbody.innerHTML = dsHocSinh.map((hs, index) => {
 
         const diemHK1 = dinhDangDiem(hs.diemTBHK1);
@@ -1416,7 +1384,6 @@ function renderDiemTrungBinhLop(data) {
 
 async function xemDiemTrungBinhLop() {
 
-    // 1. Lấy thông tin năm học và lớp
     const info = syncExportAvgYearLabel();
 
     if (!info.year || !info.lop) {
@@ -1424,7 +1391,6 @@ async function xemDiemTrungBinhLop() {
         return;
     }
 
-    // 2. Lấy tbody của bảng báo cáo
     const tbody = document.getElementById(
         "export-class-avg-tbody"
     );
@@ -1434,7 +1400,6 @@ async function xemDiemTrungBinhLop() {
         return;
     }
 
-    // 3. Hiển thị trạng thái đang tải
     tbody.innerHTML = `
         <tr>
             <td colspan="5" class="empty-cell">
@@ -1447,18 +1412,15 @@ async function xemDiemTrungBinhLop() {
 
     try {
 
-        // 4. Tạo tham số gửi lên API
         const params = new URLSearchParams({
             tenLop: info.lop,
             namHoc: info.year
         });
 
-        // 5. Gọi API
         const result = await fetchJSON(
             `${API_DIEM_TRUNG_BINH_LOP}?${params.toString()}`
         );
 
-        // 6. Kiểm tra kết quả API
         if (!result.success) {
             throw new Error(
                 result.message || "Không thể tải báo cáo điểm trung bình."
@@ -1471,10 +1433,8 @@ async function xemDiemTrungBinhLop() {
             );
         }
 
-        // 7. Hiển thị báo cáo
         renderDiemTrungBinhLop(result.data);
 
-        // 8. Đánh dấu đã tải báo cáo thành công
         daCoBaoCaoDiemTrungBinhLop = true;
 
         showGradeFeedback(
@@ -1509,10 +1469,8 @@ async function xemDiemTrungBinhLop() {
 // 22. XUẤT ĐIỂM TRUNG BÌNH LỚP RA CSV
 // ==========================================================
 
-
 function xuatDiemTrungBinhLop() {
 
-    // 1. Kiểm tra đã xem báo cáo chưa
     if (!daCoBaoCaoDiemTrungBinhLop) {
 
         alert(
@@ -1522,7 +1480,6 @@ function xuatDiemTrungBinhLop() {
         return;
     }
 
-    // 2. Lấy bảng báo cáo
     const tbody = document.getElementById(
         "export-class-avg-tbody"
     );
@@ -1536,7 +1493,6 @@ function xuatDiemTrungBinhLop() {
         return;
     }
 
-    // 3. Lấy thông tin lớp và năm học từ bộ lọc
     const selectLop = document.getElementById("export-avg-class");
     const selectNamHoc = document.getElementById("export-avg-year");
 
@@ -1550,7 +1506,6 @@ function xuatDiemTrungBinhLop() {
         return;
     }
 
-    // 4. Kiểm tra có dữ liệu học sinh
     const dsDong = Array.from(
         tbody.querySelectorAll("tr")
     );
@@ -1566,7 +1521,6 @@ function xuatDiemTrungBinhLop() {
         return;
     }
 
-    // 5. Tạo nội dung CSV
     const lines = [];
 
     lines.push('"BẢNG ĐIỂM TRUNG BÌNH CẢ NĂM CỦA LỚP"');
@@ -1574,7 +1528,6 @@ function xuatDiemTrungBinhLop() {
     lines.push(`"Năm học: ${namHoc}"`);
     lines.push("");
 
-    // 6. Lấy tiêu đề và dữ liệu bảng
     table.querySelectorAll("tr").forEach(tr => {
 
         const cells = Array.from(
@@ -1591,7 +1544,6 @@ function xuatDiemTrungBinhLop() {
         }
     });
 
-    // 7. Tạo file CSV hỗ trợ tiếng Việt
     const csvContent = "\uFEFF" + lines.join("\n");
 
     const blob = new Blob(
@@ -1599,7 +1551,6 @@ function xuatDiemTrungBinhLop() {
         { type: "text/csv;charset=utf-8;" }
     );
 
-    // 8. Tải file xuống máy
     const url = URL.createObjectURL(blob);
 
     const a = document.createElement("a");
@@ -1624,7 +1575,6 @@ function xuatDiemTrungBinhLop() {
 // 23. KHỞI TẠO CÁC SỰ KIỆN
 // ==========================================================
 
-// Khi thay đổi lớp hoặc năm học thì yêu cầu xem lại báo cáo
 function resetTrangThaiBaoCaoDiemTrungBinhLop() {
 
     daCoBaoCaoDiemTrungBinhLop = false;
@@ -1645,46 +1595,32 @@ function resetTrangThaiBaoCaoDiemTrungBinhLop() {
 }
 
 
-// Khởi tạo toàn bộ sự kiện trang giáo viên
 function khoiTaoTeacherPage() {
 
-    // 1. Chuyển tab
     khoiTaoChuyenTab();
 
-
-    // 2. Nhập điểm học sinh
     document.getElementById("btn-search-class")
         ?.addEventListener("click", timKiemLop);
 
     document.getElementById("btn-save-grades")
         ?.addEventListener("click", luuDiem);
 
-
-    // 3. Thêm cột điểm
     khoiTaoThemCotDiem();
 
-
-    // 4. Tìm kiếm học sinh
     khoiTaoTimKiemHocSinh();
 
-
-    // 5. Báo cáo môn học
     document.getElementById("btn-preview-subject")
         ?.addEventListener("click", xemBaoCaoMonHoc);
 
     document.getElementById("btn-download-subject-csv")
         ?.addEventListener("click", xuatBaoCaoMonHoc);
 
-
-    // 6. Cập nhật nhãn năm học và lớp
     document.getElementById("export-avg-year")
         ?.addEventListener("change", syncExportAvgYearLabel);
 
     document.getElementById("export-avg-class")
         ?.addEventListener("change", syncExportAvgYearLabel);
 
-
-    // 7. Reset trạng thái báo cáo khi thay đổi bộ lọc
     document.getElementById("export-avg-year")
         ?.addEventListener(
             "change",
@@ -1697,24 +1633,17 @@ function khoiTaoTeacherPage() {
             resetTrangThaiBaoCaoDiemTrungBinhLop
         );
 
-
-    // 8. Xem báo cáo điểm trung bình lớp
     document.getElementById("btn-preview-class-avg")
         ?.addEventListener("click", xemDiemTrungBinhLop);
 
-
-    // 9. Xuất báo cáo điểm trung bình lớp
     document.getElementById("btn-download-class-avg-csv")
         ?.addEventListener("click", xuatDiemTrungBinhLop);
 
-
-    // 10. Tải danh sách phân công giáo viên
     taiDanhSachPhanCong();
 
 }
 
 
-// Chờ HTML tải xong rồi mới khởi tạo sự kiện
 if (document.readyState === "loading") {
 
     document.addEventListener(

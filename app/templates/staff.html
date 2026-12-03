@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="vi">
 
 <head>
@@ -7,8 +6,6 @@
     <title>Giáo vụ</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/staff.css') }}">
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 
 <body>
@@ -19,10 +16,9 @@
         <aside class="sidebar">
 
             <div class="sidebar-logo">
-                <i class="fa-solid fa-user-tie"></i>
                 <div>
                     <h2>QUẢN LÝ HỌC SINH</h2>
-                    <span>Giáo vụ</span>
+                    <span>GIÁO VỤ</span>
                 </div>
             </div>
 
@@ -31,42 +27,29 @@
                 <p class="menu-heading">MENU CHÍNH</p>
 
                 <a href="#" class="menu-item active" data-page="dashboard">
-                    <i class="fa-solid fa-house"></i>
                     <span>Tổng quan</span>
                 </a>
 
                 <a href="#" class="menu-item" data-page="student-intake">
-                    <i class="fa-solid fa-user-plus"></i>
                     <span>Tiếp nhận học sinh</span>
                 </a>
 
                 <a href="#" class="menu-item" data-page="student-lookup">
-                    <i class="fa-solid fa-magnifying-glass"></i>
                     <span>Tra cứu học sinh</span>
                 </a>
 
                 <a href="#" class="menu-item" data-page="teaching-assignment">
-                    <i class="fa-solid fa-chalkboard-user"></i>
                     <span>Phân công giảng dạy</span>
                 </a>
 
                 <a href="#" class="menu-item" data-page="create-class">
-                    <i class="fa-solid fa-school"></i>
                     <span>Tạo lớp học</span>
                 </a>
 
                 <a href="#" class="menu-item" data-page="account-info">
-                    <i class="fa-solid fa-circle-user"></i>
                     <span>Thông tin tài khoản</span>
                 </a>
 
-            </div>
-
-            <div class="sidebar-bottom">
-                <a href="{{ url_for('main.logout')}}" class="menu-item logout">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>Đăng xuất</span>
-                </a>
             </div>
 
         </aside>
@@ -79,6 +62,9 @@
                     <h3>Hệ thống quản lý học sinh</h3>
                     <p>Xin chào, Giáo vụ {{ current_user.hoTen if current_user.is_authenticated else '' }}!</p>
                 </div>
+                <a href="{{ url_for('main.logout') }}" class="logout topbar-logout">
+                    Đăng xuất
+                </a>
             </header>
 
             <section class="content-area">
@@ -96,25 +82,22 @@
                         <div class="stat-card blue">
                             <div>
                                 <p>Tổng số học sinh</p>
-                                <h2 id="stat-students">{{thongKe.tongHocSinh}}</h2>
+                                <h2 id="stat-students">{{ thongKe.tongHocSinh }}</h2>
                             </div>
-                            <i class="fa-solid fa-user-graduate"></i>
                         </div>
 
                         <div class="stat-card green">
                             <div>
                                 <p>Tổng số lớp học</p>
-                                <h2 id="stat-classes">{{thongKe.tongLopHoc}}</h2>
+                                <h2 id="stat-classes">{{ thongKe.tongLopHoc }}</h2>
                             </div>
-                            <i class="fa-solid fa-school"></i>
                         </div>
 
                         <div class="stat-card orange">
                             <div>
                                 <p>Phân công giảng dạy</p>
-                                <h2 id="stat-assignments">{{thongKe.tongPhanCongGiangDay}}</h2>
+                                <h2 id="stat-assignments">{{ thongKe.tongPhanCongGiangDay }}</h2>
                             </div>
-                            <i class="fa-solid fa-chalkboard-user"></i>
                         </div>
 
                     </div>
@@ -123,8 +106,7 @@
                         <h2>Chào mừng đến với cổng thông tin Giáo vụ!</h2>
                         <p>
                             Quy định tiếp nhận: học sinh có độ tuổi từ 15 đến 20 tuổi.
-                            Quy định lớp học: 3 khối lớp (10, 11, 12), mỗi khối tối thiểu 1 lớp, sĩ số tối đa 40 học
-                            sinh.
+                            Quy định lớp học: 3 khối lớp (10, 11, 12), mỗi khối tối thiểu 1 lớp, sĩ số tối đa 40 học sinh.
                         </p>
                     </div>
 
@@ -197,10 +179,10 @@
 
                         <div class="form-actions">
                             <button type="submit" class="btn btn-primary" id="btn-save-student">
-                                <i class="fa-solid fa-user-plus"></i> Lưu hồ sơ tiếp nhận
+                                Lưu hồ sơ tiếp nhận
                             </button>
                             <button type="reset" class="btn btn-secondary" id="btn-reset-student">
-                                <i class="fa-solid fa-rotate-left"></i> Nhập lại
+                                Nhập lại
                             </button>
                         </div>
                     </form>
@@ -209,13 +191,12 @@
 
                 </div>
 
-
                 <!-- 3. TRA CỨU HỌC SINH -->
                 <div class="page-section" id="student-lookup">
 
                     <div class="page-title">
                         <h1>Tra cứu học sinh</h1>
-                        <p>Tìm kiếm học sinh theo họ tên, lớp học hoặc năm sinh.</p>
+                        <p>Tìm kiếm học sinh theo họ tên hoặc lớp học.</p>
                     </div>
 
                     <div class="filter-bar">
@@ -224,7 +205,7 @@
                             <select id="lookup-student-class">
                                 <option value="">-- Tất cả lớp học --</option>
                                 {% for lop in dsLop %}
-                                <option value="{{ lop.maLopHoc }}" {% if lopLoc==lop.maLopHoc %}selected{% endif %}>
+                                <option value="{{ lop.maLopHoc }}" {% if lopLoc == lop.maLopHoc %}selected{% endif %}>
                                     {{ lop.tenLop }}
                                 </option>
                                 {% endfor %}
@@ -233,15 +214,17 @@
 
                         <div class="filter-group">
                             <label for="lookup-student-keyword">Họ tên</label>
-                            <input type="text" id="lookup-student-keyword" placeholder="Nhập từ khóa tìm kiếm...">
+                            <input type="text" id="lookup-student-keyword"
+                                value="{{ request.args.get('hoTen', '') }}"
+                                placeholder="Nhập từ khóa tìm kiếm...">
                         </div>
 
                         <div class="filter-actions">
                             <button type="button" class="btn btn-primary" id="btn-search-student">
-                                <i class="fa-solid fa-magnifying-glass"></i> Tra cứu
+                                Tra cứu
                             </button>
                             <button type="button" class="btn btn-secondary" id="btn-clear-search-student">
-                                <i class="fa-solid fa-xmark"></i> Xóa lọc
+                                Xóa lọc
                             </button>
                         </div>
                     </div>
@@ -326,7 +309,7 @@
 
                         <div class="form-actions">
                             <button type="submit" class="btn btn-primary" id="btn-save-assignment">
-                                <i class="fa-solid fa-check"></i> Lưu phân công
+                                Lưu phân công
                             </button>
                         </div>
                     </form>
@@ -363,13 +346,14 @@
 
                     {% with messages = get_flashed_messages(with_categories=true) %}
                     {% if messages %}
-                    <div class="flash-container">
+                    <div class="flash-container" id="create-class-flash">
                         {% for category, message in messages %}
                         <div class="feedback-msg flash-{{ category }}">{{ message }}</div>
                         {% endfor %}
                     </div>
                     {% endif %}
                     {% endwith %}
+
                     <div class="page-title">
                         <h1>Tạo lớp học</h1>
                         <p>Quy định: 3 khối lớp (10, 11, 12), mỗi khối tối thiểu 1 lớp, tối đa 40 học sinh/lớp.</p>
@@ -401,10 +385,10 @@
 
                         <div class="form-actions">
                             <button type="submit" class="btn btn-success" id="btn-create-class">
-                                <i class="fa-solid fa-plus"></i> Tạo lớp học
+                                Tạo lớp học
                             </button>
                             <button type="reset" class="btn btn-secondary">
-                                <i class="fa-solid fa-rotate-left"></i> Nhập lại
+                                Nhập lại
                             </button>
                         </div>
                     </form>
@@ -446,8 +430,57 @@
                     </div>
                 </div>
 
-                <!-- 6. THÔNG TIN TÀI KHOẢN (TRỐNG) -->
-                <div class="page-section" id="account-info"></div>
+                <!-- 6. THÔNG TIN TÀI KHOẢN -->
+                <div class="page-section account-profile-page" id="account-info">
+
+                    <div class="account-profile-heading">
+                        <h2>Thông tin tài khoản</h2>
+                        <p>Thông tin cá nhân và tài khoản giáo vụ đang sử dụng trong hệ thống.</p>
+                    </div>
+
+                    <div class="account-profile-card">
+                        <div class="account-profile-banner">
+                            <div class="account-avatar">
+                                {{ (current_user.hoTen or 'G')[:1]|upper }}
+                            </div>
+                            <div class="account-profile-intro">
+                                <span class="account-role-label">TÀI KHOẢN GIÁO VỤ</span>
+                                <h3>{{ current_user.hoTen or 'Chưa cập nhật họ tên' }}</h3>
+                                <p>{{ current_user.email or 'Chưa cập nhật email' }}</p>
+                            </div>
+                        </div>
+
+                        <div class="account-profile-body">
+                            <div class="account-info-heading">
+                                <h3>Thông tin cá nhân</h3>
+                                <p>Thông tin được lưu trong hệ thống quản lý học sinh.</p>
+                            </div>
+
+                            <div class="account-info-grid">
+                                <div class="account-info-item">
+                                    <span class="account-info-label">Mã tài khoản</span>
+                                    <strong>{{ current_user.maNguoiDung or 'Chưa cập nhật' }}</strong>
+                                </div>
+
+                                <div class="account-info-item">
+                                    <span class="account-info-label">Họ và tên</span>
+                                    <strong>{{ current_user.hoTen or 'Chưa cập nhật' }}</strong>
+                                </div>
+
+                                <div class="account-info-item">
+                                    <span class="account-info-label">Địa chỉ email</span>
+                                    <strong>{{ current_user.email or 'Chưa cập nhật' }}</strong>
+                                </div>
+
+                                <div class="account-info-item">
+                                    <span class="account-info-label">Chức vụ</span>
+                                    <strong>{{ current_user.chucVu or 'Giáo vụ' }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
 
             </section>
 

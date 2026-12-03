@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giới thiệu - Quản lý học sinh</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+
+    <header>
+        <div class="logo">QUẢN LÝ HỌC SINH</div>
+
+        <nav>
+          <a href="/">Trang chủ</a>
+          <a href="/about" class="active">Giới thiệu</a>
+          <a href="/contact">Liên hệ</a>
+        </nav>
+
+        <a href="{{ url_for('main.login') }}" class="login-button">
+            Đăng nhập tài khoản
+        </a>
+    </header>
+
+    <main class="info-page">
+
+        <section class="about-content">
+            <h2>Về hệ thống quản lý học sinh</h2>
+
+            <p>
+                Hệ thống quản lý học sinh là giải pháp hiện đại giúp
+                nhà trường quản lý các thông tin học sinh, lớp học
+                điểm và các hoạt động liên quan một cách nhanh chóng,
+                chính xác và hiệu quả.
+            </p>
+
+            <h2>Các tính năng nổi bật</h2>
+
+            <div class="feature-list">
+                <p>- Quản lý thông tin học sinh lớp học</p>
+                <p>- Nhập và quản lý điểm số</p>
+                <p>- Báo cáo và thống kê chi tiết</p>
+                <p>- Giao diện thân thiện, dễ sử dụng</p>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>

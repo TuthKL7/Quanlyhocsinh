@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liên hệ - Quản lý học sinh</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+
+    <header>
+        <div class="logo">QUẢN LÝ HỌC SINH</div>
+
+        <nav>
+         <a href="/">Trang chủ</a>
+         <a href="/about">Giới thiệu</a>
+         <a href="/contact" class="active">Liên hệ</a>
+        </nav>
+        <a href="{{ url_for('main.login') }}" class="login-button">
+            Đăng nhập tài khoản
+        </a>
+    </header>
+
+    <main class="info-page">
+
+        <section class="contact-content">
+
+            <h2>Thông tin liên hệ</h2>
+
+            <p>- Địa chỉ: 123/ Lê Văn Lương/ Nhà Bè/ Tp. Hồ Chí Minh</p>
+
+            <p>- Số điện thoại: 0123456789</p>
+
+            <p>- Email: quanlyhocsinh@edu.</p>
+
+            <p>Thời gian làm việc: 8:00 - 17:00 (Thứ 2 - Thứ 6)</p>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
