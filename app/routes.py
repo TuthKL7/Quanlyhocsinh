@@ -1050,32 +1050,44 @@ def timKiemTaiKhoanAdmin():
     )
 @main.route("/admin/tai-khoan/giao-vien/them", methods=["POST"])
 @login_required
+
+# Tạo tài khoản giáo viên từ trang quản trị
 def themTaiKhoanGiaoVienAdmin():
+    # Kiểm tra quyền quản trị viên
     if not getattr(current_user, "quanTriVien", None):
         flash("Bạn không có quyền thực hiện chức năng này.", "danger")
-        return redirect(url_for("main.login", page='account-teacher'))
+        return redirect(url_for("main.login", page="account-teacher"))
 
+    # Lấy thông tin từ form
     hoTen = request.form.get("hoTen", "").strip()
     email = request.form.get("email", "").strip()
     matKhau = request.form.get("matKhau", "").strip()
-    monGiangDay = request.form.get("monGiangDay", "").strip()
 
+    # Kiểm tra dữ liệu nhập
     if not hoTen or not email or not matKhau:
         flash("Vui lòng nhập đầy đủ thông tin.", "danger")
         return redirect(url_for("main.admin", page="account-teacher"))
 
     try:
-        taoTaiKhoanGiaoVien(
+        # Gọi DAO tạo tài khoản giáo viên
+        # Không truyền monGiangDay vì DAO không nhận tham số này
+        thanhCong, thongBao = taoTaiKhoanGiaoVien(
             hoTen=hoTen,
             email=email,
-            matKhau=matKhau,
-            monGiangDay=monGiangDay
+            matKhau=matKhau
         )
-        flash("Tạo tài khoản giáo viên thành công.", "success")
+
+        # Hiển thị kết quả thực tế từ DAO
+        if thanhCong:
+            flash(thongBao, "success")
+        else:
+            flash(thongBao, "danger")
+
     except Exception as e:
         flash(f"Không thể tạo tài khoản giáo viên: {str(e)}", "danger")
 
     return redirect(url_for("main.admin", page="account-teacher"))
+
 @main.route("/admin/tai-khoan/giao-vu/them", methods=["POST"])
 @login_required
 def themTaiKhoanGiaoVuAdmin():
